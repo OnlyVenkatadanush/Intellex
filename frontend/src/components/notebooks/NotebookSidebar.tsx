@@ -51,7 +51,7 @@ export default function NotebookSidebar({
           </button>
         ) : (
           <Link
-            href="/"
+            href="/workspace"
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors"
           >
             <Plus className="w-4 h-4" />

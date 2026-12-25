@@ -1,126 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import NotebookSidebar from "@/components/notebooks/NotebookSidebar";
-import NotebookWorkspace from "@/components/notebooks/NotebookWorkspace";
-import { apiFetch, streamSSE } from "@/lib/api";
-import type { ExecutionEvent, IdeaSpec, NotebookDetail, NotebookSummary } from "@/types/notebook";
+import Link from "next/link";
+import { ArrowRight, BookOpen, FlaskConical, MessageSquare, Network, PenTool } from "lucide-react";
+import AppShell from "@/components/layout/AppShell";
+import NotebookHeader from "@/components/notebooks/NotebookHeader";
+import IdeaSpecEditor from "@/components/notebooks/IdeaSpecEditor";
+import LivePipelineTracker from "@/components/validator/LivePipelineTracker";
+import { useNotebookPage } from "@/hooks/useNotebookPage";
+import { apiFetch } from "@/lib/api";
+import type { IdeaSpec, NotebookDetail } from "@/types/notebook";
 
-interface UserProfile {
-  id: string;
-  email: string;
-  role: string;
-}
-
-export default function NotebookPage() {
-  const params = useParams<{ id: string }>();
-  const notebookId = params.id;
-  const router = useRouter();
-
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [notebooks, setNotebooks] = useState<NotebookSummary[]>([]);
-  const [notebook, setNotebook] = useState<NotebookDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const streamAbortRef = useRef<AbortController | null>(null);
-
-  const loadAll = useCallback(async () => {
-    try {
-      const [me, list, detail] = await Promise.all([
-        apiFetch<UserProfile>("/api/auth/me"),
-        apiFetch<NotebookSummary[]>("/api/notebooks?limit=50"),
-        apiFetch<NotebookDetail>(`/api/notebooks/${notebookId}`),
-      ]);
-      setUser(me);
-      setNotebooks(list);
-      setNotebook(detail);
-    } catch (err) {
-      const status = (err as Error & { status?: number }).status;
-      if (status === 401) router.push("/login");
-      else if (status === 404) router.push("/");
-    } finally {
-      setLoading(false);
-    }
-  }, [notebookId, router]);
-
-  const attachStream = useCallback(() => {
-    if (streamAbortRef.current) return;
-    const controller = new AbortController();
-    streamAbortRef.current = controller;
-
-    void streamSSE(
-      `/api/notebooks/${notebookId}/stream`,
-      { method: "GET" },
-      (_name, payload) => {
-        if (!payload || typeof payload !== "object") return;
-        const ev = payload as ExecutionEvent;
-        setNotebook((prev) => {
-          if (!prev) return prev;
-          const isDup = prev.events.some(
-            (e) => e.stage === ev.stage && e.status === ev.status && e.message === ev.message
-          );
-          return {
-            ...prev,
-            status: ev.stage || prev.status,
-            events: isDup ? prev.events : [...prev.events, ev],
-          };
-        });
-        if (ev.stage === "COMPLETED" || ev.stage === "FAILED") {
-          streamAbortRef.current = null;
-          void loadAll();
-        }
-      },
-      controller.signal
-    )
-      .catch(() => {})
-      .finally(() => {
-        if (streamAbortRef.current === controller) {
-          streamAbortRef.current = null;
-        }
-      });
-  }, [notebookId, loadAll]);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      apiFetch<UserProfile>("/api/auth/me"),
-      apiFetch<NotebookSummary[]>("/api/notebooks?limit=50"),
-      apiFetch<NotebookDetail>(`/api/notebooks/${notebookId}`),
-    ])
-      .then(([me, list, detail]) => {
-        if (!active) return;
-        setUser(me);
-        setNotebooks(list);
-        setNotebook(detail);
-      })
-      .catch((err) => {
-        if (!active) return;
-        const status = (err as Error & { status?: number }).status;
-        if (status === 401) router.push("/login");
-        else if (status === 404) router.push("/");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-      streamAbortRef.current?.abort();
-      streamAbortRef.current = null;
-    };
-  }, [notebookId, router]);
-
-  const notebookStatus = notebook?.status;
-  const isValidationActive = Boolean(
-    notebookStatus && !["DRAFT", "READY", "COMPLETED", "FAILED"].includes(notebookStatus)
-  );
-  useEffect(() => {
-    if (!isValidationActive) return;
-    attachStream();
-    return () => {
-      streamAbortRef.current?.abort();
-      streamAbortRef.current = null;
-    };
-  }, [isValidationActive, attachStream]);
+export default function NotebookOverviewPage() {
+  const {
+    notebookId,
+    user,
+    notebooks,
+    notebook,
+    setNotebook,
+    loading,
+    streamAbortRef,
+    handleDelete,
+    handleLogout,
+  } = useNotebookPage();
 
   const handleSaveSpec = async (updated: { title: string } & IdeaSpec) => {
     const res = await apiFetch<NotebookDetail>(`/api/notebooks/${notebookId}/idea`, {
@@ -137,17 +38,6 @@ export default function NotebookPage() {
     setNotebook((prev) => (prev ? { ...prev, status: "QUEUED", events: [] } : prev));
   };
 
-  const handleDelete = async (id: string) => {
-    await apiFetch(`/api/notebooks/${id}`, { method: "DELETE" });
-    if (id === notebookId) router.push("/");
-    else setNotebooks((prev) => prev.filter((n) => n.id !== id));
-  };
-
-  const handleLogout = async () => {
-    await apiFetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-  };
-
   if (loading || !notebook) {
     return (
       <div className="min-h-screen bg-black text-neutral-400 flex items-center justify-center text-sm">
@@ -156,23 +46,72 @@ export default function NotebookPage() {
     );
   }
 
+  const quickLinks = [
+    { href: `/notebooks/${notebook.id}/literature`, title: "Literature & Matrix", stat: `${notebook.closest_works.length} works`, icon: BookOpen },
+    { href: `/notebooks/${notebook.id}/graph`, title: "Knowledge Graph & Map", stat: "Citations & Timeline", icon: Network },
+    { href: `/notebooks/${notebook.id}/methodology`, title: "Gaps & Methodology", stat: `${notebook.gaps.length} gaps`, icon: FlaskConical },
+    { href: `/notebooks/${notebook.id}/chat`, title: "Cited PDF Chat", stat: `${notebook.pdfs.length} PDFs`, icon: MessageSquare },
+    { href: `/notebooks/${notebook.id}/studio`, title: "Writing & Synthesis", stat: "Reviews & BibTeX", icon: PenTool },
+  ];
+
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row">
-      <NotebookSidebar
-        notebooks={notebooks}
-        activeId={notebook.id}
-        userEmail={user?.email}
-        onDelete={handleDelete}
-        onLogout={handleLogout}
+    <AppShell
+      notebooks={notebooks}
+      activeNotebookId={notebook.id}
+      activeNotebookTitle={notebook.title}
+      userEmail={user?.email}
+      onDelete={handleDelete}
+      onLogout={handleLogout}
+    >
+      <NotebookHeader
+        notebook={notebook}
+        sectionTitle="Idea & Validation"
+        subtitle="Refine your 4-field specification (Problem, Method, Data, Domain) and run the 9-node validation pipeline."
       />
-      <main className="flex-1 p-5 md:p-8 overflow-y-auto">
-        <NotebookWorkspace
-          notebook={notebook}
-          onRefresh={loadAll}
-          onSaveSpec={handleSaveSpec}
+
+      <div className="max-w-6xl w-full mx-auto px-6 py-6 space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {quickLinks.map((q) => {
+            const Icon = q.icon;
+            return (
+              <Link
+                key={q.href}
+                href={q.href}
+                className="rounded-xl border border-neutral-800 bg-neutral-950 p-3.5 hover:border-neutral-600 transition-colors flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between text-neutral-400">
+                  <Icon className="w-4 h-4 text-emerald-400" />
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-white">{q.title}</p>
+                  <p className="text-[11px] text-neutral-400">{q.stat}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        <IdeaSpecEditor
+          key={`${notebook.id}-${notebook.idea_spec.problem}-${notebook.idea_spec.method}-${notebook.idea_spec.data}-${notebook.idea_spec.domain}`}
+          title={notebook.title}
+          spec={notebook.idea_spec}
+          status={notebook.status}
+          onSave={handleSaveSpec}
           onValidate={handleValidate}
         />
-      </main>
-    </div>
+
+        <LivePipelineTracker
+          status={notebook.status}
+          events={notebook.events}
+          sourceHealth={notebook.source_health}
+        />
+
+        <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-4 space-y-1.5">
+          <p className="text-xs font-semibold text-white">Original Raw Idea</p>
+          <p className="text-xs text-neutral-400 leading-relaxed">{notebook.raw_idea}</p>
+        </div>
+      </div>
+    </AppShell>
   );
 }

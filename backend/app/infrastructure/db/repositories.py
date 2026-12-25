@@ -1,14 +1,25 @@
 from typing import List, Optional
+
 from sqlalchemy.orm import Session
+
 from backend.app.application.repositories import (
-    UserRepository, SessionRepository, FindingRepository, CitationRepository, DocumentRepository, MemoryRepository
+    CitationRepository,
+    DocumentRepository,
+    FindingRepository,
+    MemoryRepository,
+    SessionRepository,
+    UserRepository,
 )
 from backend.app.domain.models import (
-    UserDomain, SessionDomain, FindingDomain, CitationDomain, DocumentDomain, MemoryDomain
+    CitationDomain,
+    DocumentDomain,
+    FindingDomain,
+    MemoryDomain,
+    SessionDomain,
+    UserDomain,
 )
-from backend.app.infrastructure.db.models import (
-    DBUser, DBSession, DBFinding, DBCitation, DBDocument, DBMemory
-)
+from backend.app.infrastructure.db.models import DBCitation, DBDocument, DBFinding, DBMemory, DBSession, DBUser
+
 
 class SqlAlchemyUserRepository(UserRepository):
     def __init__(self, db: Session):
@@ -260,7 +271,7 @@ class SqlAlchemyMemoryRepository(MemoryRepository):
 
     async def search_similarity(self, user_id: str, query_embedding: List[float], limit: int = 5) -> List[MemoryDomain]:
         # pgvector query simulation. If SQLite fallback, we do a basic match or text query search.
-        # Postgres vector similarity search would look like: 
+        # Postgres vector similarity search would look like:
         # db.query(DBMemory).filter(DBMemory.user_id == user_id).order_by(DBMemory.embedding.cosine_distance(query_embedding)).limit(limit)
         memories = self.db.query(DBMemory).filter(DBMemory.user_id == user_id).limit(limit).all()
         return [self._to_domain(m) for m in memories]

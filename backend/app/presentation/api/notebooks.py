@@ -1,4 +1,5 @@
 import json
+import re
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -469,6 +470,7 @@ async def _answer_cited_chat(
     try:
         provider = LLMManager.get_provider()
         answer = await provider.generate_text(prompt, system, temperature=0.2)
+        answer = re.sub(r"【(\d+)[^】]*】", r"[\1]", answer)
     except Exception:
         top = citations[0]
         answer = (

@@ -6,10 +6,9 @@ These tests do NOT require a running server or database.
 Run with: pytest backend/tests/test_units.py -v
 """
 
-import pytest
 import asyncio
-import io
 
+import pytest
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Document Parser Tests
@@ -87,9 +86,10 @@ class TestAuthHelpers:
         assert len(token) > 50  # JWT tokens are long
 
     def test_token_contains_correct_claims(self):
-        from backend.app.utils.auth_helpers import create_access_token
         from jose import jwt
+
         from backend.app.config import settings
+        from backend.app.utils.auth_helpers import create_access_token
 
         token = create_access_token({"user_id": "abc", "email": "x@x.com", "role": "Admin"})
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
@@ -182,7 +182,6 @@ class TestReliability:
     @pytest.mark.asyncio
     async def test_with_timeout_returns_fallback(self):
         from backend.app.utils.reliability import with_timeout
-        import asyncio
 
         async def slow_coro():
             await asyncio.sleep(10)
@@ -200,7 +199,9 @@ class TestSearchTools:
     @pytest.mark.asyncio
     async def test_arxiv_returns_list(self, monkeypatch):
         from unittest.mock import AsyncMock, MagicMock
+
         import httpx
+
         from backend.app.utils.search_tools import SearchTools
 
         xml_payload = (
@@ -228,7 +229,9 @@ class TestSearchTools:
     @pytest.mark.asyncio
     async def test_web_search_fallback_returns_list(self, monkeypatch):
         from unittest.mock import AsyncMock, MagicMock
+
         import httpx
+
         from backend.app.utils.search_tools import SearchTools
 
         wiki_payload = {"query": {"search": [{"title": "Machine learning", "snippet": "ML study", "pageid": 123}]}}
@@ -249,8 +252,11 @@ class TestSearchTools:
     @pytest.mark.asyncio
     async def test_web_search_returns_structure(self, monkeypatch):
         from unittest.mock import AsyncMock
+
+        from backend.app.config import settings
         from backend.app.utils.search_tools import SearchTools
 
+        monkeypatch.setattr(settings, "TAVILY_API_KEY", "")
         monkeypatch.setattr(SearchTools, "_fallback_search", AsyncMock(return_value=[]))
         results = await SearchTools.web_search("artificial intelligence", max_results=2)
         assert results == []

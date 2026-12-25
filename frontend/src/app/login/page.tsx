@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, getApiBase } from "@/lib/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -12,7 +12,14 @@ export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    apiFetch<{ google: boolean }>("/api/auth/providers")
+      .then((res) => setGoogleEnabled(Boolean(res.google)))
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +36,7 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      router.push("/");
+      router.push("/workspace");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -57,6 +64,20 @@ export default function LoginPage() {
           <Sparkles className="w-4 h-4" />
           Explore Live Validated Notebook Demo (No Sign-in)
         </Link>
+
+        {googleEnabled ? (
+          <a
+            href={`${getApiBase()}/api/auth/google/login`}
+            className="w-full flex items-center justify-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white hover:border-neutral-500 transition-colors"
+          >
+            Continue with Google
+          </a>
+        ) : (
+          <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 px-3 py-2 text-[11px] text-neutral-400 text-center">
+            Google OAuth ready (set <code className="text-neutral-200">GOOGLE_CLIENT_ID</code> &amp;{" "}
+            <code className="text-neutral-200">GOOGLE_CLIENT_SECRET</code> in <code className="text-neutral-200">backend/.env</code>)
+          </div>
+        )}
 
         {error && (
           <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
@@ -97,19 +118,24 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-neutral-400">
-          {isRegister ? "Already have an account?" : "Need a researcher account?"}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setIsRegister((v) => !v);
-              setError("");
-            }}
-            className="text-white underline font-semibold cursor-pointer"
-          >
-            {isRegister ? "Sign in" : "Register"}
-          </button>
-        </p>
+        <div className="flex items-center justify-between text-xs text-neutral-400">
+          <Link href="/" className="hover:text-white transition-colors">
+            &larr; Back to Home
+          </Link>
+          <p>
+            {isRegister ? "Already have an account?" : "Need a researcher account?"}{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister((v) => !v);
+                setError("");
+              }}
+              className="text-white underline font-semibold cursor-pointer"
+            >
+              {isRegister ? "Sign in" : "Register"}
+            </button>
+          </p>
+        </div>
       </div>
     </main>
   );

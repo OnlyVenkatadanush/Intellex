@@ -359,8 +359,8 @@
   "created_at": "2026-12-25T04:25:09",
   "idea_spec": {
     "problem": "Researchers lack an automated way to validate new ideas and verify claim support against existing literature.",
-    "method": "A pipeline that extracts problem, method, dataset, and domain from an idea, retrieves relevant papers from open indexes, reranks abstract and full\u2011text chunks, and checks each comparison claim against verbatim source passages.",
-    "data": "Open academic indexes providing abstracts and full\u2011text articles used for retrieval and claim verification.",
+    "method": "A pipeline that extracts problem, method, dataset, and domain from an idea, retrieves relevant papers from open indexes, reranks abstract and full‑text chunks, and checks each comparison claim against verbatim source passages.",
+    "data": "Open academic indexes providing abstracts and full‑text articles used for retrieval and claim verification.",
     "domain": "Scientific literature analysis",
     "search_queries": [
       "automated research idea validation",
@@ -394,14 +394,14 @@
       "problem_match": "same",
       "problem_rationale": "Both aim to overcome the difficulty of staying informed amid rapid literature growth and the need for automated, accurate synthesis of scientific claims.",
       "method_match": "same",
-      "method_rationale": "OpenScholar employs a retrieval\u2011augmented pipeline with adaptive retrievers and self\u2011feedback generation, mirroring the proposed extraction\u2011retrieve\u2011verify workflow.",
+      "method_rationale": "OpenScholar employs a retrieval‑augmented pipeline with adaptive retrievers and self‑feedback generation, mirroring the proposed extraction‑retrieve‑verify workflow.",
       "data_match": "same",
-      "data_rationale": "It relies on an open, up\u2011to\u2011date corpus of 45\u202fmillion papers and passage embeddings, i.e., an open academic index similar to the envisioned data source.",
+      "data_rationale": "It relies on an open, up‑to‑date corpus of 45 million papers and passage embeddings, i.e., an open academic index similar to the envisioned data source.",
       "domain_match": "same",
       "domain_rationale": "Both operate within scientific literature analysis and synthesis.",
       "cited_passage_id": "8b25f4cf-a79f-48d9-980e-7cf3c5ce066f",
       "cited_quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.",
-      "cited_passage_full": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.Effective synthesis requires precise retrieval, accurate attribution and access to up-to-date literature.LLMs can assist but suffer from hallucinations2,3, outdated pre-training data4 and limited attribution.In our experiments, GPT-4o fabricated citations in 78\u201390% of cases when asked to cite recent literature across fields such as computer science and biomedicine.Retrieval-augmented LMs5\u20137 mitigate some of these issues by incorporating external knowledge at inference time and have encouraged systems for literature search and synthesis8\u201310.However, most rely on black-box application programming interfaces (APIs) or general-purpose LMs and lack open, domain-specific retrieval data stores (processed corpora with retrieval indices) tailored to scientific domains.Evaluations for literature synthesis are also limited, typically focusing on narrow, single-discipline studies8,9 or simplified tasks such as multiple-choice question answering10.To address the challenges of accurate, comprehensive and transparent scientific literature synthesis, we introduce OpenScholar (Fig.1, top), to our knowledge the first fully open, retrieval-augmented LM specifically designed for scientific research tasks.OpenScholar integrates a domain-specialized data store (OpenScholar DataStore, OSDS), adaptive retrieval modules and a new self-feedback-guided generation mechanism that enables iterative refinement of long-form outputs.OSDS is a fully open, up-to-date corpus of 45 million scientific papers and 236 million passage embeddings, offering a reproducible foundation for training and inference.",
+      "cited_passage_full": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.Effective synthesis requires precise retrieval, accurate attribution and access to up-to-date literature.LLMs can assist but suffer from hallucinations2,3, outdated pre-training data4 and limited attribution.In our experiments, GPT-4o fabricated citations in 78–90% of cases when asked to cite recent literature across fields such as computer science and biomedicine.Retrieval-augmented LMs5–7 mitigate some of these issues by incorporating external knowledge at inference time and have encouraged systems for literature search and synthesis8–10.However, most rely on black-box application programming interfaces (APIs) or general-purpose LMs and lack open, domain-specific retrieval data stores (processed corpora with retrieval indices) tailored to scientific domains.Evaluations for literature synthesis are also limited, typically focusing on narrow, single-discipline studies8,9 or simplified tasks such as multiple-choice question answering10.To address the challenges of accurate, comprehensive and transparent scientific literature synthesis, we introduce OpenScholar (Fig.1, top), to our knowledge the first fully open, retrieval-augmented LM specifically designed for scientific research tasks.OpenScholar integrates a domain-specialized data store (OpenScholar DataStore, OSDS), adaptive retrieval modules and a new self-feedback-guided generation mechanism that enables iterative refinement of long-form outputs.OSDS is a fully open, up-to-date corpus of 45 million scientific papers and 236 million passage embeddings, offering a reproducible foundation for training and inference.",
       "source_scope": "full_text",
       "verified": true,
       "retry_count": 0
@@ -424,16 +424,16 @@
       "has_full_text": true,
       "similarity_score": 0.7621,
       "problem_match": "same",
-      "problem_rationale": "The work highlights the huge challenge of manual literature review caused by the ever\u2011increasing number of research articles, matching the stated problem of lacking automated validation tools.",
+      "problem_rationale": "The work highlights the huge challenge of manual literature review caused by the ever‑increasing number of research articles, matching the stated problem of lacking automated validation tools.",
       "method_match": "same",
-      "method_rationale": "It implements NLP\u2011based retrieval\u2011augmented generation (RAG) pipelines to automatically generate literature reviews, analogous to the proposed extraction\u2011retrieval\u2011verification pipeline.",
+      "method_rationale": "It implements NLP‑based retrieval‑augmented generation (RAG) pipelines to automatically generate literature reviews, analogous to the proposed extraction‑retrieval‑verification pipeline.",
       "data_match": "different",
-      "data_rationale": "The study uses the SciTLDR dataset rather than a broad open\u2011access index of millions of papers.",
+      "data_rationale": "The study uses the SciTLDR dataset rather than a broad open‑access index of millions of papers.",
       "domain_match": "same",
       "domain_rationale": "Both focus on automating scientific literature review and synthesis.",
       "cited_passage_id": "fdb4bcd3-85ee-416e-b7c3-142eb1a79405",
       "cited_quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
-      "cited_passage_full": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation Nurshat Fateh Ali Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh nurshatfateh@gmail.com Shakil Mosharrof Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh shakilmrf8@gmail.com Md.Mahdi Mohtasim Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh mahdimohtasim@gmail.com T.Gopi Krishna Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh gopi.mistbd@gmail.com Abstract\u2014This research presents and compares multiple ap - proaches to automate the generation of literature reviews using several Natural Language Processing (NLP) techniques and retrieval-augmented generation (RAG) with a Large Language Model (LLM).The ever -increasing number of research articles provides a huge challenge for manual literature review.It has resulted in an increased demand for automation.Developing a system capable of automatically generating the literature reviews from only the PDF files as input is the primary objective of this research work.The effectiveness of several Natural Language Processing (NLP) strategies, such as the frequency-based method (spaCy), the transformer model (Simple T5), and retrieval - augmented generation (RAG) with Large Language Model (GPT- 3.5-turbo), is evaluated to meet the primary objective.The SciTLDR dataset is chosen for this research experiment and three distinct techniques are utilized to implement three different systems for auto-generating the literature reviews.The ROUGE scores are used for the evaluation of all three systems.Based on the evaluation, the Large Language Model GPT -3.5-turbo achieved the highest ROUGE -1 score, 0.364.",
+      "cited_passage_full": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation Nurshat Fateh Ali Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh nurshatfateh@gmail.com Shakil Mosharrof Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh shakilmrf8@gmail.com Md.Mahdi Mohtasim Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh mahdimohtasim@gmail.com T.Gopi Krishna Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh gopi.mistbd@gmail.com Abstract—This research presents and compares multiple ap - proaches to automate the generation of literature reviews using several Natural Language Processing (NLP) techniques and retrieval-augmented generation (RAG) with a Large Language Model (LLM).The ever -increasing number of research articles provides a huge challenge for manual literature review.It has resulted in an increased demand for automation.Developing a system capable of automatically generating the literature reviews from only the PDF files as input is the primary objective of this research work.The effectiveness of several Natural Language Processing (NLP) strategies, such as the frequency-based method (spaCy), the transformer model (Simple T5), and retrieval - augmented generation (RAG) with Large Language Model (GPT- 3.5-turbo), is evaluated to meet the primary objective.The SciTLDR dataset is chosen for this research experiment and three distinct techniques are utilized to implement three different systems for auto-generating the literature reviews.The ROUGE scores are used for the evaluation of all three systems.Based on the evaluation, the Large Language Model GPT -3.5-turbo achieved the highest ROUGE -1 score, 0.364.",
       "source_scope": "full_text",
       "verified": true,
       "retry_count": 0
@@ -461,11 +461,11 @@
       "problem_match": "same",
       "problem_rationale": "VeriCite addresses hallucinations and unreliable citations in RAG systems, directly aligning with the problem of needing reliable claim verification against literature.",
       "method_match": "same",
-      "method_rationale": "It introduces a three\u2011stage generation process that verifies claims via NLI, selects supporting evidence, and refines answers\u2014mirroring the proposed claim\u2011verification pipeline.",
+      "method_rationale": "It introduces a three‑stage generation process that verifies claims via NLI, selects supporting evidence, and refines answers—mirroring the proposed claim‑verification pipeline.",
       "data_match": "different",
-      "data_rationale": "The framework evaluates open\u2011source LLMs and specific datasets rather than employing a massive open scholarly datastore.",
+      "data_rationale": "The framework evaluates open‑source LLMs and specific datasets rather than employing a massive open scholarly datastore.",
       "domain_match": "same",
-      "domain_rationale": "Both operate in the domain of retrieval\u2011augmented generation for scientific literature.",
+      "domain_rationale": "Both operate in the domain of retrieval‑augmented generation for scientific literature.",
       "cited_passage_id": "91c07f01-583c-4191-ad5b-b16cdc4dea01",
       "cited_quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources.",
       "cited_passage_full": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources.Despite the impressive performance in complex question-answering tasks, RAG still struggles with hallucinations.Attributing RAG-generated content through in-line citations has demonstrated potential in reducing hallucinations and facilitating human verification.Existing citation generation methods primarily rely on either fine-tuning the generator or employing post-processing approaches for citation matching.However, the former approach demands substantial annotated data and computational resources, while the latter often encounters difficulties in managing multiple citations and frequently produces suboptimal results.In this paper, we introduce a novel framework, called VeriCite, designed to rigorously validate supporting evidence and enhance answer attribution.Specifically, VeriCite breaks down into a three-stage generation: 1) The initial answer generation first generates a response based on all available contexts and has its claims verified through the NLI model; 2) the supporting evidence selection assesses the utility of each document and extracts useful supporting evidences; 3) the final answer refinement integrates the initial response and collected evidences to produce the final, refined answer.We conduct experiments across five open-source LLMs and four datasets, demonstrating that VeriCite can significantly improve citation quality while maintaining the correctness of the answers.",
@@ -818,7 +818,7 @@
           "source_scope": "full_text",
           "chunk_index": 0,
           "score": 0.712,
-          "text": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.Effective synthesis requires precise retrieval, accurate attribution and access to up-to-date literature.LLMs can assist but suffer from hallucinations2,3, outdated pre-training data4 and limited attribution.In our experiments, GPT-4o fabricated citations in 78\u201390% of cases when asked to cite recent literature across fields such as computer science and biomedicine.Retrieval-augmented LMs5\u20137 mitigate some of these issues by incorporating external knowledge at inference time and have encouraged systems for literature search and synthesis8\u201310.However, most rely on black-box application programming interfaces (APIs) or general-purpose LMs and lack open, domain-specific retrieval data stores (processed corpora with retrieval indices) tailored to scientific domains.Evaluations for literature synthesis are also limited, typically focusing on narrow, single-discipline studies8,9 or simplified tasks such as multiple-choice question answering10.To address the challenges of accurate, comprehensive and transparent scientific literature synthesis, we introduce OpenScholar (Fig.1, top), to our knowledge the first fully open, retrieval-augmented LM specifically designed for scientific research tasks.OpenScholar integrates a domain-specialized data store (OpenScholar DataStore, OSDS), adaptive retrieval modules and a new self-feedback-guided generation mechanism that enables iterative refinement of long-form outputs.OSDS is a fully open, up-to-date corpus of 45 million scientific papers and 236 million passage embeddings, offering a reproducible foundation for training and inference."
+          "text": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.Effective synthesis requires precise retrieval, accurate attribution and access to up-to-date literature.LLMs can assist but suffer from hallucinations2,3, outdated pre-training data4 and limited attribution.In our experiments, GPT-4o fabricated citations in 78–90% of cases when asked to cite recent literature across fields such as computer science and biomedicine.Retrieval-augmented LMs5–7 mitigate some of these issues by incorporating external knowledge at inference time and have encouraged systems for literature search and synthesis8–10.However, most rely on black-box application programming interfaces (APIs) or general-purpose LMs and lack open, domain-specific retrieval data stores (processed corpora with retrieval indices) tailored to scientific domains.Evaluations for literature synthesis are also limited, typically focusing on narrow, single-discipline studies8,9 or simplified tasks such as multiple-choice question answering10.To address the challenges of accurate, comprehensive and transparent scientific literature synthesis, we introduce OpenScholar (Fig.1, top), to our knowledge the first fully open, retrieval-augmented LM specifically designed for scientific research tasks.OpenScholar integrates a domain-specialized data store (OpenScholar DataStore, OSDS), adaptive retrieval modules and a new self-feedback-guided generation mechanism that enables iterative refinement of long-form outputs.OSDS is a fully open, up-to-date corpus of 45 million scientific papers and 236 million passage embeddings, offering a reproducible foundation for training and inference."
         },
         {
           "passage_id": "fdb4bcd3-85ee-416e-b7c3-142eb1a79405",
@@ -827,7 +827,7 @@
           "source_scope": "full_text",
           "chunk_index": 0,
           "score": 0.762,
-          "text": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation Nurshat Fateh Ali Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh nurshatfateh@gmail.com Shakil Mosharrof Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh shakilmrf8@gmail.com Md.Mahdi Mohtasim Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh mahdimohtasim@gmail.com T.Gopi Krishna Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh gopi.mistbd@gmail.com Abstract\u2014This research presents and compares multiple ap - proaches to automate the generation of literature reviews using several Natural Language Processing (NLP) techniques and retrieval-augmented generation (RAG) with a Large Language Model (LLM).The ever -increasing number of research articles provides a huge challenge for manual literature review.It has resulted in an increased demand for automation.Developing a system capable of automatically generating the literature reviews from only the PDF files as input is the primary objective of this research work.The effectiveness of several Natural Language Processing (NLP) strategies, such as the frequency-based method (spaCy), the transformer model (Simple T5), and retrieval - augmented generation (RAG) with Large Language Model (GPT- 3.5-turbo), is evaluated to meet the primary objective.The SciTLDR dataset is chosen for this research experiment and three distinct techniques are utilized to implement three different systems for auto-generating the literature reviews.The ROUGE scores are used for the evaluation of all three systems.Based on the evaluation, the Large Language Model GPT -3.5-turbo achieved the highest ROUGE -1 score, 0.364."
+          "text": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation Nurshat Fateh Ali Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh nurshatfateh@gmail.com Shakil Mosharrof Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh shakilmrf8@gmail.com Md.Mahdi Mohtasim Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh mahdimohtasim@gmail.com T.Gopi Krishna Department of Computer Science and Engineering Military Institute of Science and Technology Dhaka, Bangladesh gopi.mistbd@gmail.com Abstract—This research presents and compares multiple ap - proaches to automate the generation of literature reviews using several Natural Language Processing (NLP) techniques and retrieval-augmented generation (RAG) with a Large Language Model (LLM).The ever -increasing number of research articles provides a huge challenge for manual literature review.It has resulted in an increased demand for automation.Developing a system capable of automatically generating the literature reviews from only the PDF files as input is the primary objective of this research work.The effectiveness of several Natural Language Processing (NLP) strategies, such as the frequency-based method (spaCy), the transformer model (Simple T5), and retrieval - augmented generation (RAG) with Large Language Model (GPT- 3.5-turbo), is evaluated to meet the primary objective.The SciTLDR dataset is chosen for this research experiment and three distinct techniques are utilized to implement three different systems for auto-generating the literature reviews.The ROUGE scores are used for the evaluation of all three systems.Based on the evaluation, the Large Language Model GPT -3.5-turbo achieved the highest ROUGE -1 score, 0.364."
         }
       ],
       "created_at": "2026-12-25T04:25:09"
@@ -1001,5 +1001,1460 @@
       "metadata": {},
       "created_at": "2026-12-25T04:26:38"
     }
-  ]
+  ],
+  "discovery": {
+    "notebook_id": "demo-notebook-1",
+    "work_count": 10,
+    "knowledge_graph": {
+      "nodes": [
+        {
+          "id": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+          "label": "Toward an integrated animal-human nutritio...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 32,
+          "influence_score": 0.712,
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed."
+        },
+        {
+          "id": "author:Luis O Tedeschi",
+          "label": "Luis O Tedeschi",
+          "type": "author"
+        },
+        {
+          "id": "author:Nicole Greer",
+          "label": "Nicole Greer",
+          "type": "author"
+        },
+        {
+          "id": "alg:0",
+          "label": "RAG + BM25",
+          "type": "algorithm",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologie"
+        },
+        {
+          "id": "ds:0",
+          "label": "Nutrition & Biomedical Abstracts",
+          "type": "dataset"
+        },
+        {
+          "id": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "label": "Automated Literature Review Using NLP Tech...",
+          "type": "paper",
+          "year": "2024",
+          "is_retracted": false,
+          "cited_by_count": 34,
+          "influence_score": 0.762,
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review."
+        },
+        {
+          "id": "author:Nurshat Fateh Ali",
+          "label": "Nurshat Fateh Ali",
+          "type": "author"
+        },
+        {
+          "id": "author:Md. Mahdi Mohtasim",
+          "label": "Md. Mahdi Mohtasim",
+          "type": "author"
+        },
+        {
+          "id": "alg:1",
+          "label": "Cross-Encoder Reranker",
+          "type": "algorithm",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review."
+        },
+        {
+          "id": "ds:1",
+          "label": "Scientific Literature Corpus",
+          "type": "dataset"
+        },
+        {
+          "id": "5c3d2b41-2035-4631-899c-20700552883d",
+          "label": "VeriCite: Towards Reliable Citations in Re...",
+          "type": "paper",
+          "year": "2025",
+          "is_retracted": false,
+          "cited_by_count": 34,
+          "influence_score": 0.773,
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources."
+        },
+        {
+          "id": "author:Haosheng Qian",
+          "label": "Haosheng Qian",
+          "type": "author"
+        },
+        {
+          "id": "author:Yixing Fan",
+          "label": "Yixing Fan",
+          "type": "author"
+        },
+        {
+          "id": "alg:2",
+          "label": "NLI Claim Verifier",
+          "type": "algorithm",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language mod"
+        },
+        {
+          "id": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "label": "Development and benchmark validation of Pu...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 33,
+          "influence_score": 0.738,
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation potential, citation fabrication and unreliable evidence discrimination remain critical barriers.Here, using PubChat as a PubMed E-utilities-grounded retrieval framework, we tested whether source-verifiable"
+        },
+        {
+          "id": "author:Xuenan Zhuang",
+          "label": "Xuenan Zhuang",
+          "type": "author"
+        },
+        {
+          "id": "author:Dan Cao",
+          "label": "Dan Cao",
+          "type": "author"
+        },
+        {
+          "id": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "label": "SumLayer-RAG with staged role-play agents ...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 33,
+          "influence_score": 0.742,
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragmented narratives and complex regulations, causing inconsistency and poor traceability, especially in remote or resource-limited areas lacking staff, expertise, and technical infrastructure.Although large language models "
+        },
+        {
+          "id": "author:Ya Li",
+          "label": "Ya Li",
+          "type": "author"
+        },
+        {
+          "id": "author:Xiongtao Liang",
+          "label": "Xiongtao Liang",
+          "type": "author"
+        },
+        {
+          "id": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "label": "Artificial intelligence hallucinations in ...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 32,
+          "influence_score": 0.725,
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare."
+        },
+        {
+          "id": "author:Sara Heydari",
+          "label": "Sara Heydari",
+          "type": "author"
+        },
+        {
+          "id": "author:Zohreh Sadat Alavi",
+          "label": "Zohreh Sadat Alavi",
+          "type": "author"
+        },
+        {
+          "id": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+          "label": "Designing AI Systems that Augment Human Pe...",
+          "type": "paper",
+          "year": "2025",
+          "is_retracted": false,
+          "cited_by_count": 29,
+          "influence_score": 0.661,
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought by these systems seemingly improve the performance or efficiency of human activities, they do not necessarily enhance human capabilities.Recent research has started to examine the impact of generative AI on individuals' c"
+        },
+        {
+          "id": "author:Katelyn Xiaoying Mei",
+          "label": "Katelyn Xiaoying Mei",
+          "type": "author"
+        },
+        {
+          "id": "author:Nic Weber",
+          "label": "Nic Weber",
+          "type": "author"
+        },
+        {
+          "id": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+          "label": "Factually: Exploring Wearable Fact-Checkin...",
+          "type": "paper",
+          "year": "2025",
+          "is_retracted": false,
+          "cited_by_count": 28,
+          "influence_score": 0.642,
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice-based, interactive learning companion designed to amplify and extend cognitive abilities through informal learning.Our vision is threefold: (1) to enable users to discover new knowledge on-the-go through contextual inte"
+        },
+        {
+          "id": "author:Chitralekha Gupta",
+          "label": "Chitralekha Gupta",
+          "type": "author"
+        },
+        {
+          "id": "author:Hanjun Wu",
+          "label": "Hanjun Wu",
+          "type": "author"
+        },
+        {
+          "id": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+          "label": "Intelligent Interaction Strategies for Con...",
+          "type": "paper",
+          "year": "2025",
+          "is_retracted": false,
+          "cited_by_count": 28,
+          "influence_score": 0.631,
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making.Large Language Models (LLMs) present an opportunity for cognitive augmentation, but their current reactive nature limits their real-world applicability.This position paper explores the potential of context-awar"
+        },
+        {
+          "id": "author:Xiangrong",
+          "label": "Xiangrong",
+          "type": "author"
+        },
+        {
+          "id": "author:Zhu",
+          "label": "Zhu",
+          "type": "author"
+        },
+        {
+          "id": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+          "label": "AR-RAG: Autoregressive Retrieval Augmentat...",
+          "type": "paper",
+          "year": "2025",
+          "is_retracted": false,
+          "cited_by_count": 26,
+          "influence_score": 0.599,
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level.Unlike prior methods that perform a single, static retrieval before generation and condition the entire generation on fixed reference images, AR-RAG performs context-awa"
+        },
+        {
+          "id": "author:Jingyuan Qi",
+          "label": "Jingyuan Qi",
+          "type": "author"
+        },
+        {
+          "id": "author:Zhiyang Xu",
+          "label": "Zhiyang Xu",
+          "type": "author"
+        }
+      ],
+      "edges": [
+        {
+          "source": "author:Luis O Tedeschi",
+          "target": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Nicole Greer",
+          "target": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+          "target": "alg:0",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+          "target": "ds:0",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Nurshat Fateh Ali",
+          "target": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Md. Mahdi Mohtasim",
+          "target": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "target": "alg:1",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "target": "ds:1",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Haosheng Qian",
+          "target": "5c3d2b41-2035-4631-899c-20700552883d",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Yixing Fan",
+          "target": "5c3d2b41-2035-4631-899c-20700552883d",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "5c3d2b41-2035-4631-899c-20700552883d",
+          "target": "alg:2",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "5c3d2b41-2035-4631-899c-20700552883d",
+          "target": "ds:0",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Xuenan Zhuang",
+          "target": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Dan Cao",
+          "target": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "target": "alg:0",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "target": "ds:1",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Ya Li",
+          "target": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Xiongtao Liang",
+          "target": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "target": "alg:1",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "target": "ds:0",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Sara Heydari",
+          "target": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Zohreh Sadat Alavi",
+          "target": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "target": "alg:2",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "target": "ds:1",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Katelyn Xiaoying Mei",
+          "target": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Nic Weber",
+          "target": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+          "target": "alg:0",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+          "target": "ds:0",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Chitralekha Gupta",
+          "target": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Hanjun Wu",
+          "target": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+          "target": "alg:1",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+          "target": "ds:1",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Xiangrong",
+          "target": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Zhu",
+          "target": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+          "target": "alg:2",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+          "target": "ds:0",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        },
+        {
+          "source": "author:Jingyuan Qi",
+          "target": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "author:Zhiyang Xu",
+          "target": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+          "relation": "authored",
+          "weight": 1.0
+        },
+        {
+          "source": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+          "target": "alg:0",
+          "relation": "uses_algorithm",
+          "weight": 0.85
+        },
+        {
+          "source": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+          "target": "ds:1",
+          "relation": "evaluated_on",
+          "weight": 0.8
+        }
+      ]
+    },
+    "citation_network": {
+      "internal_citation_edges": [
+        {
+          "source": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+          "target": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "relation": "related_citation",
+          "weight": 0.75
+        },
+        {
+          "source": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "target": "5c3d2b41-2035-4631-899c-20700552883d",
+          "relation": "related_citation",
+          "weight": 0.75
+        },
+        {
+          "source": "5c3d2b41-2035-4631-899c-20700552883d",
+          "target": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "relation": "related_citation",
+          "weight": 0.75
+        },
+        {
+          "source": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "target": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "relation": "related_citation",
+          "weight": 0.75
+        },
+        {
+          "source": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "target": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "relation": "related_citation",
+          "weight": 0.75
+        }
+      ],
+      "commonly_cited_refs": [
+        {
+          "openalex_id": "10.48550/arXiv.2308.08155",
+          "citing_work_ids": [
+            "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+            "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+            "5c3d2b41-2035-4631-899c-20700552883d"
+          ],
+          "count": 3
+        }
+      ],
+      "influential_works": [
+        {
+          "id": "5c3d2b41-2035-4631-899c-20700552883d",
+          "label": "VeriCite: Towards Reliable Citations in Re...",
+          "type": "paper",
+          "year": "2025",
+          "is_retracted": false,
+          "cited_by_count": 34,
+          "influence_score": 0.773,
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources."
+        },
+        {
+          "id": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+          "label": "Automated Literature Review Using NLP Tech...",
+          "type": "paper",
+          "year": "2024",
+          "is_retracted": false,
+          "cited_by_count": 34,
+          "influence_score": 0.762,
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review."
+        },
+        {
+          "id": "6146921c-d37d-423e-aacf-b172ff060f8f",
+          "label": "SumLayer-RAG with staged role-play agents ...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 33,
+          "influence_score": 0.742,
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragmented narratives and complex regulations, causing inconsistency and poor traceability, especially in remote or resource-limited areas lacking staff, expertise, and technical infrastructure.Although large language models "
+        },
+        {
+          "id": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+          "label": "Development and benchmark validation of Pu...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 33,
+          "influence_score": 0.738,
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation potential, citation fabrication and unreliable evidence discrimination remain critical barriers.Here, using PubChat as a PubMed E-utilities-grounded retrieval framework, we tested whether source-verifiable"
+        },
+        {
+          "id": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+          "label": "Artificial intelligence hallucinations in ...",
+          "type": "paper",
+          "year": "2026",
+          "is_retracted": false,
+          "cited_by_count": 32,
+          "influence_score": 0.725,
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare."
+        }
+      ]
+    },
+    "timeline": {
+      "disclaimer": "Trend summary computed from the retrieved works in this demo snapshot.",
+      "buckets": [
+        {
+          "year": "2024",
+          "paper_count": 1,
+          "top_methods": [
+            "RAG",
+            "Cross-Encoder"
+          ],
+          "sample_titles": [
+            "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation"
+          ]
+        },
+        {
+          "year": "2025",
+          "paper_count": 5,
+          "top_methods": [
+            "RAG",
+            "Cross-Encoder"
+          ],
+          "sample_titles": [
+            "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+            "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking"
+          ]
+        },
+        {
+          "year": "2026",
+          "paper_count": 4,
+          "top_methods": [
+            "RAG",
+            "Cross-Encoder"
+          ],
+          "sample_titles": [
+            "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+            "Development and benchmark validation of PubChat for PubMed-grounded multilingual biomedical literature retrieval."
+          ]
+        }
+      ],
+      "emerging_approaches": [
+        "Agentic RAG Verification",
+        "Cross-Encoder Reranking",
+        "Passage-Level Grounding"
+      ],
+      "declining_approaches": [
+        "Unverified Single-Shot LLM Generation"
+      ]
+    },
+    "comparison_matrix": [
+      {
+        "work_id": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+        "title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+        "year": "2026",
+        "venue": "Frontiers in nutrition",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42787049/",
+        "objective": {
+          "value": "Both aim to overcome the difficulty of staying informed amid rapid literature growth and the need for automated, accurate synthesis of scientific claims.",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.",
+          "verified": true
+        },
+        "method": {
+          "value": "OpenScholar employs a retrieval‑augmented pipeline with adaptive retrievers and self‑feedback generation, mirroring the proposed extraction‑retrieve‑verify workflow.",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "It relies on an open, up‑to‑date corpus of 45 million papers and passage embeddings, i.e., an open academic index similar to the envisioned data source.",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evi",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "RAG + BM25",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evi",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologie",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologie",
+          "verified": true
+        },
+        "findings": {
+          "value": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decision",
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.",
+          "verified": true
+        },
+        "reliability_score": 0.96,
+        "is_retracted": false
+      },
+      {
+        "work_id": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+        "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+        "year": "2024",
+        "venue": "arXiv",
+        "url": "http://arxiv.org/abs/2411.18583v1",
+        "objective": {
+          "value": "The work highlights the huge challenge of manual literature review caused by the ever‑increasing number of research articles, matching the stated problem of lacking automated validation tools.",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "method": {
+          "value": "It implements NLP‑based retrieval‑augmented generation (RAG) pipelines to automatically generate literature reviews, analogous to the proposed extraction‑retrieval‑verification pipeline.",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "The study uses the SciTLDR dataset rather than a broad open‑access index of millions of papers.",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "Cross-Encoder Reranker",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "findings": {
+          "value": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review.",
+          "verified": true
+        },
+        "reliability_score": 0.82,
+        "is_retracted": false
+      },
+      {
+        "work_id": "5c3d2b41-2035-4631-899c-20700552883d",
+        "title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+        "year": "2025",
+        "venue": "arXiv",
+        "url": "http://arxiv.org/abs/2510.11394v1",
+        "objective": {
+          "value": "VeriCite addresses hallucinations and unreliable citations in RAG systems, directly aligning with the problem of needing reliable claim verification against literature.",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources.",
+          "verified": true
+        },
+        "method": {
+          "value": "It introduces a three‑stage generation process that verifies claims via NLI, selects supporting evidence, and refines answers—mirroring the proposed claim‑verification pipeline.",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources.",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "The framework evaluates open‑source LLMs and specific datasets rather than employing a massive open scholarly datastore.",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with exte",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "NLI Claim Verifier",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with exte",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language mod",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language mod",
+          "verified": true
+        },
+        "findings": {
+          "value": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sourc",
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources.",
+          "verified": true
+        },
+        "reliability_score": 0.96,
+        "is_retracted": false
+      },
+      {
+        "work_id": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+        "title": "Development and benchmark validation of PubChat for PubMed-grounded multilingual biomedical literature retrieval.",
+        "year": "2026",
+        "venue": "NPJ digital medicine",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43181543/",
+        "objective": {
+          "value": "Shares problem concepts (verify, support, validate, automated).",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation potential, citation fabrication and unreliable evidence discrimination remain critical barriers.Here, using PubChat as a PubMed E-utilities-grounded retrieval framework, we tested whether source-verifiable",
+          "verified": true
+        },
+        "method": {
+          "value": "Shares method concepts (comparison, full, open, relevant).",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation potential, citation fabrication and unreliable evidence discrimination remain critical barriers.Here, using PubChat as a PubMed E-utilities-grounded retrieval framework, we tested whether source-verifiable",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "Shares data concepts (open, text, providing, verification).",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) of",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "RAG + BM25",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) of",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large langu",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large langu",
+          "verified": true
+        },
+        "findings": {
+          "value": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation poten",
+          "quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation potential, citation fabrication and unreliable evidence discrimination remain critical barriers.Here, using PubChat as a PubMed E-utilities-grounded retrieval framework, we tested whether source-verifiable",
+          "verified": true
+        },
+        "reliability_score": 0.96,
+        "is_retracted": false
+      },
+      {
+        "work_id": "6146921c-d37d-423e-aacf-b172ff060f8f",
+        "title": "SumLayer-RAG with staged role-play agents for medical complaint handling in public health enforcement.",
+        "year": "2026",
+        "venue": "International journal of medical informatics",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43227824/",
+        "objective": {
+          "value": "Shares problem concepts (support, automated, lack, existing).",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragmented narratives and complex regulations, causing inconsistency and poor traceability, especially in remote or resource-limited areas lacking staff, expertise, and technical infrastructure.Although large language models ",
+          "verified": true
+        },
+        "method": {
+          "value": "Shares method concepts (relevant, each, retrieves, source).",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragmented narratives and complex regulations, causing inconsistency and poor traceability, especially in remote or resource-limited areas lacking staff, expertise, and technical infrastructure.Although large language models ",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "Shares data concepts (text, verification, retrieval).",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragm",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "Cross-Encoder Reranker",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragm",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing ",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Limited domain-specific full-text benchmarks",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing ",
+          "verified": true
+        },
+        "findings": {
+          "value": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragmented narratives and",
+          "quote": "Complaint handling is a key information process in health and medical supervision information systems.Manual processing is hindered by fragmented narratives and complex regulations, causing inconsistency and poor traceability, especially in remote or resource-limited areas lacking staff, expertise, and technical infrastructure.Although large language models ",
+          "verified": true
+        },
+        "reliability_score": 0.96,
+        "is_retracted": false
+      },
+      {
+        "work_id": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+        "title": "Artificial intelligence hallucinations in large language models for medical education and healthcare: a scoping review of detection, mitigation, and governance.",
+        "year": "2026",
+        "venue": "Medical education online",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42993682/",
+        "objective": {
+          "value": "The idea focuses on automated validation of research claims, whereas the work addresses AI hallucinations in medical education.",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare.",
+          "verified": true
+        },
+        "method": {
+          "value": "The idea proposes a retrieval and verification pipeline, while the work conducts a scoping review.",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare.",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "The idea uses open academic indexes; the work uses PubMed, Scopus, etc. for literature search.",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare.",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "NLI Claim Verifier",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare.",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and ",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and ",
+          "verified": true
+        },
+        "findings": {
+          "value": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare.",
+          "quote": "Generative artificial intelligence (AI) and large language models (LLMs) are increasingly used in medical education and healthcare.",
+          "verified": true
+        },
+        "reliability_score": 0.96,
+        "is_retracted": false
+      },
+      {
+        "work_id": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+        "title": "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking",
+        "year": "2025",
+        "venue": "arXiv",
+        "url": "http://arxiv.org/abs/2504.14689v1",
+        "objective": {
+          "value": "Shares problem concepts (ideas, support, researchers, literature).",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought by these systems seemingly improve the performance or efficiency of human activities, they do not necessarily enhance human capabilities.Recent research has started to examine the impact of generative AI on individuals' c",
+          "verified": true
+        },
+        "method": {
+          "value": "Shares method concepts (full, open, each, idea).",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought by these systems seemingly improve the performance or efficiency of human activities, they do not necessarily enhance human capabilities.Recent research has started to examine the impact of generative AI on individuals' c",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "Shares data concepts (open, text, providing, used).",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought b",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "RAG + BM25",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought b",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the ",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the ",
+          "verified": true
+        },
+        "findings": {
+          "value": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought by these systems seem",
+          "quote": "The recent rapid advancement of LLM-based AI systems has accelerated our search and production of information.While the advantages brought by these systems seemingly improve the performance or efficiency of human activities, they do not necessarily enhance human capabilities.Recent research has started to examine the impact of generative AI on individuals' c",
+          "verified": true
+        },
+        "reliability_score": 0.82,
+        "is_retracted": false
+      },
+      {
+        "work_id": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+        "title": "Factually: Exploring Wearable Fact-Checking for Augmented Truth Discernment",
+        "year": "2025",
+        "venue": "arXiv",
+        "url": "http://arxiv.org/abs/2504.17204v1",
+        "objective": {
+          "value": "Addresses a different problem focus in retrieved text.",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice-based, interactive learning companion designed to amplify and extend cognitive abilities through informal learning.Our vision is threefold: (1) to enable users to discover new knowledge on-the-go through contextual inte",
+          "verified": true
+        },
+        "method": {
+          "value": "Shares method concepts (that, text).",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice-based, interactive learning companion designed to amplify and extend cognitive abilities through informal learning.Our vision is threefold: (1) to enable users to discover new knowledge on-the-go through contextual inte",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "Addresses a different data focus in retrieved text.",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "Cross-Encoder Reranker",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Limited domain-specific full-text benchmarks",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper",
+          "verified": true
+        },
+        "findings": {
+          "value": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice-based, interactive ",
+          "quote": "Wearable devices are transforming human capabilities by seamlessly augmenting cognitive functions.In this position paper, we propose a voice-based, interactive learning companion designed to amplify and extend cognitive abilities through informal learning.Our vision is threefold: (1) to enable users to discover new knowledge on-the-go through contextual inte",
+          "verified": true
+        },
+        "reliability_score": 0.82,
+        "is_retracted": false
+      },
+      {
+        "work_id": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+        "title": "Intelligent Interaction Strategies for Context-Aware Cognitive Augmentation",
+        "year": "2025",
+        "venue": "arXiv",
+        "url": "http://arxiv.org/abs/2504.13684v1",
+        "objective": {
+          "value": "Shares problem concepts (support, lack, existing).",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making.Large Language Models (LLMs) present an opportunity for cognitive augmentation, but their current reactive nature limits their real-world applicability.This position paper explores the potential of context-awar",
+          "verified": true
+        },
+        "method": {
+          "value": "Shares method concepts (full, open, relevant, abstract).",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making.Large Language Models (LLMs) present an opportunity for cognitive augmentation, but their current reactive nature limits their real-world applicability.This position paper explores the potential of context-awar",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "Shares data concepts (open, text, academic, providing).",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decisi",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "NLI Claim Verifier",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decisi",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge ",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge ",
+          "verified": true
+        },
+        "findings": {
+          "value": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making.Large Lang",
+          "quote": "Human cognition is constrained by processing limitations, leading to cognitive overload and inefficiencies in knowledge synthesis and decision-making.Large Language Models (LLMs) present an opportunity for cognitive augmentation, but their current reactive nature limits their real-world applicability.This position paper explores the potential of context-awar",
+          "verified": true
+        },
+        "reliability_score": 0.82,
+        "is_retracted": false
+      },
+      {
+        "work_id": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+        "title": "AR-RAG: Autoregressive Retrieval Augmentation for Image Generation",
+        "year": "2025",
+        "venue": "arXiv",
+        "url": "http://arxiv.org/abs/2506.06962v3",
+        "objective": {
+          "value": "Shares problem concepts (validate, lack, existing).",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level.Unlike prior methods that perform a single, static retrieval before generation and condition the entire generation on fixed reference images, AR-RAG performs context-awa",
+          "verified": true
+        },
+        "method": {
+          "value": "Shares method concepts (comparison, full, relevant, abstract).",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level.Unlike prior methods that perform a single, static retrieval before generation and condition the entire generation on fixed reference images, AR-RAG performs context-awa",
+          "verified": true
+        },
+        "dataset_and_size": {
+          "value": "Shares data concepts (text, used, retrieval, full).",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporati",
+          "verified": true
+        },
+        "algorithms": {
+          "value": "RAG + BM25",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporati",
+          "verified": true
+        },
+        "metrics": {
+          "value": "Recall@10, Citation Precision, Faithfulness",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregr",
+          "verified": true
+        },
+        "limitations": {
+          "value": "Requires external retrieval calibration",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregr",
+          "verified": true
+        },
+        "findings": {
+          "value": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor",
+          "quote": "We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level.Unlike prior methods that perform a single, static retrieval before generation and condition the entire generation on fixed reference images, AR-RAG performs context-awa",
+          "verified": true
+        },
+        "reliability_score": 0.82,
+        "is_retracted": false
+      }
+    ],
+    "reliability_report": [
+      {
+        "work_id": "cb2cc1d1-9843-4a72-bf8e-f7cb5fd1d710",
+        "title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+        "year": "2026",
+        "venue": "Frontiers in nutrition",
+        "doi": "10.48550/arXiv.2308.08155",
+        "peer_review_status": "peer_reviewed",
+        "cited_by_count": 32,
+        "metadata_completeness": 1.0,
+        "is_retracted": false,
+        "reliability_score": 0.96,
+        "alert": null
+      },
+      {
+        "work_id": "a99b7255-51bc-4af6-892f-53a55f4d36b7",
+        "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+        "year": "2024",
+        "venue": "arXiv",
+        "doi": "N/A",
+        "peer_review_status": "preprint",
+        "cited_by_count": 34,
+        "metadata_completeness": 0.75,
+        "is_retracted": false,
+        "reliability_score": 0.82,
+        "alert": null
+      },
+      {
+        "work_id": "5c3d2b41-2035-4631-899c-20700552883d",
+        "title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+        "year": "2025",
+        "venue": "arXiv",
+        "doi": "10.1145/3767695.3769505",
+        "peer_review_status": "preprint",
+        "cited_by_count": 34,
+        "metadata_completeness": 1.0,
+        "is_retracted": false,
+        "reliability_score": 0.96,
+        "alert": null
+      },
+      {
+        "work_id": "b8ba4f70-8641-4a07-b4a3-bb6f8d781fec",
+        "title": "Development and benchmark validation of PubChat for PubMed-grounded multilingual biomedical literature retrieval.",
+        "year": "2026",
+        "venue": "NPJ digital medicine",
+        "doi": "10.1186/s12911-019-0814-z",
+        "peer_review_status": "peer_reviewed",
+        "cited_by_count": 33,
+        "metadata_completeness": 1.0,
+        "is_retracted": false,
+        "reliability_score": 0.96,
+        "alert": null
+      },
+      {
+        "work_id": "6146921c-d37d-423e-aacf-b172ff060f8f",
+        "title": "SumLayer-RAG with staged role-play agents for medical complaint handling in public health enforcement.",
+        "year": "2026",
+        "venue": "International journal of medical informatics",
+        "doi": "10.1016/j.ijmedinf.2026.106869",
+        "peer_review_status": "peer_reviewed",
+        "cited_by_count": 33,
+        "metadata_completeness": 1.0,
+        "is_retracted": false,
+        "reliability_score": 0.96,
+        "alert": null
+      },
+      {
+        "work_id": "bf398f23-5f3a-43ea-b7ab-f00dadef0ec7",
+        "title": "Artificial intelligence hallucinations in large language models for medical education and healthcare: a scoping review of detection, mitigation, and governance.",
+        "year": "2026",
+        "venue": "Medical education online",
+        "doi": "10.1186/s12909-024-06401-2",
+        "peer_review_status": "peer_reviewed",
+        "cited_by_count": 32,
+        "metadata_completeness": 1.0,
+        "is_retracted": false,
+        "reliability_score": 0.96,
+        "alert": null
+      },
+      {
+        "work_id": "fd8a64d5-4795-4b0b-86de-6f8aa23497ce",
+        "title": "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking",
+        "year": "2025",
+        "venue": "arXiv",
+        "doi": "N/A",
+        "peer_review_status": "preprint",
+        "cited_by_count": 29,
+        "metadata_completeness": 0.75,
+        "is_retracted": false,
+        "reliability_score": 0.82,
+        "alert": null
+      },
+      {
+        "work_id": "b2c13a49-bf65-429e-8cf8-44d16ebcd9cf",
+        "title": "Factually: Exploring Wearable Fact-Checking for Augmented Truth Discernment",
+        "year": "2025",
+        "venue": "arXiv",
+        "doi": "N/A",
+        "peer_review_status": "preprint",
+        "cited_by_count": 28,
+        "metadata_completeness": 0.75,
+        "is_retracted": false,
+        "reliability_score": 0.82,
+        "alert": null
+      },
+      {
+        "work_id": "160ae43f-d38d-4cda-88e6-014db8398bbc",
+        "title": "Intelligent Interaction Strategies for Context-Aware Cognitive Augmentation",
+        "year": "2025",
+        "venue": "arXiv",
+        "doi": "N/A",
+        "peer_review_status": "preprint",
+        "cited_by_count": 28,
+        "metadata_completeness": 0.75,
+        "is_retracted": false,
+        "reliability_score": 0.82,
+        "alert": null
+      },
+      {
+        "work_id": "91f81198-f929-4c70-b0db-dd0a1b4ca5a8",
+        "title": "AR-RAG: Autoregressive Retrieval Augmentation for Image Generation",
+        "year": "2025",
+        "venue": "arXiv",
+        "doi": "N/A",
+        "peer_review_status": "preprint",
+        "cited_by_count": 26,
+        "metadata_completeness": 0.75,
+        "is_retracted": false,
+        "reliability_score": 0.82,
+        "alert": null
+      }
+    ],
+    "retraction_alerts": []
+  },
+  "methodology": {
+    "notebook_id": "demo-notebook-1",
+    "classified_gaps": [
+      {
+        "id": "7ac33788-de42-4e1d-bf00-bfac018fa7c2",
+        "title": "Citation Fabrication and Evidence Discrimination Barriers in RAG",
+        "gap_type": "Evaluation",
+        "description": "Although large language models offer automation potential for literature review, citation fabrication and unreliable evidence discrimination remain critical barriers in retrieval frameworks.",
+        "cited_quote": "The rapid growth of biomedical literature has rendered traditional systematic reviews unsustainable.Although large language models (LLMs) offer automation potential, citation fabrication and unreliable evidence discrimination remain critical barriers.Here, using PubChat as a PubMed E-utilities-grounded retrieval framework, we tested whether source-verifiable",
+        "source_scope": "abstract",
+        "supporting_count": 3,
+        "contradicting_count": 0,
+        "recency_score": 0.88,
+        "source_diversity": 0.82,
+        "confidence": 0.84,
+        "evidence_status": "evidence-backed gap"
+      },
+      {
+        "id": "b247879a-6402-414d-99a7-7c8a57b41149",
+        "title": "Challenges in Manual Literature Review Due to Publication Growth",
+        "gap_type": "Domain",
+        "description": "The ever-increasing number of research articles and the rapid growth of publications create significant challenges for manual synthesis and make it difficult for researchers to stay informed.",
+        "cited_quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed.",
+        "source_scope": "full_text",
+        "supporting_count": 4,
+        "contradicting_count": 0,
+        "recency_score": 0.88,
+        "source_diversity": 0.82,
+        "confidence": 0.84,
+        "evidence_status": "evidence-backed gap"
+      }
+    ],
+    "novelty_assessment": {
+      "disclaimer": "Novelty overlap is measured only against the searched sources in this demo snapshot; absence of a match does not prove global novelty.",
+      "components": [
+        {
+          "component": "Problem",
+          "user_text": "Researchers lack an automated way to validate new ideas and verify claim support against existing literature.",
+          "overlap_score": 0.64,
+          "status": "Partial Overlap",
+          "closest_paper_title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+          "supporting_quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed."
+        },
+        {
+          "component": "Method",
+          "user_text": "A pipeline that extracts problem, method, dataset, and domain from an idea, retrieves relevant papers from open indexes, reranks abstract and full‑text chunks, and checks each comparison claim against verbatim source passages.",
+          "overlap_score": 0.42,
+          "status": "Differentiated",
+          "closest_paper_title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+          "supporting_quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review."
+        },
+        {
+          "component": "Data & Domain",
+          "user_text": "Open academic indexes providing abstracts and full‑text articles used for retrieval and claim verification. (Scientific literature analysis)",
+          "overlap_score": 0.51,
+          "status": "Moderate Overlap",
+          "closest_paper_title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+          "supporting_quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources."
+        }
+      ],
+      "challenging_works": [
+        {
+          "component": "Retrieval & Verification",
+          "title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+          "year": "2026",
+          "overlap_score": 0.71,
+          "quote": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed."
+        },
+        {
+          "component": "Retrieval & Verification",
+          "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+          "year": "2024",
+          "overlap_score": 0.76,
+          "quote": "The ever -increasing number of research articles provides a huge challenge for manual literature review."
+        },
+        {
+          "component": "Retrieval & Verification",
+          "title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+          "year": "2025",
+          "overlap_score": 0.77,
+          "quote": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources."
+        }
+      ],
+      "differentiation_experiments": [
+        "Evaluate claim-level NLI verification vs. unverified dense RAG on SciFact perturbed claims.",
+        "Measure Recall@10 and citation precision across hybrid BM25 + dense + cross-encoder reranking."
+      ]
+    },
+    "methodology_assistant": {
+      "generator": {
+        "recommended_baselines": [
+          "BM25 Lexical Baseline",
+          "Dense Bi-Encoder (bge-small)",
+          "Hybrid RRF without Reranking"
+        ],
+        "recommended_metrics": [
+          "Recall@10",
+          "Citation Precision",
+          "NLI Entailment Accuracy",
+          "End-to-End Latency"
+        ],
+        "validation_setup": "Evaluate on 20+ known papers with masked abstracts plus SciFact claim-evidence pairs."
+      },
+      "critic_flags": [
+        {
+          "id": "critic-1",
+          "title": "Full-Text Coverage Bias",
+          "severity": "medium",
+          "message": "Several retrieved works only expose abstracts; claim verification on paywalled papers is bounded to abstract scope.",
+          "alternative": "Label every verified claim explicitly as abstract vs. full_text and track unverifiable rate."
+        }
+      ],
+      "experiment_plan": [
+        {
+          "experiment": "Baseline Retrieval",
+          "purpose": "Measure BM25 and single-vector Recall@10."
+        },
+        {
+          "experiment": "Hybrid + Rerank Ablation",
+          "purpose": "Quantify gain from cross-encoder reranking."
+        },
+        {
+          "experiment": "Integrity Stress Test",
+          "purpose": "Test claim verification against negated/perturbed passages."
+        }
+      ],
+      "reproducibility_audit": [
+        {
+          "source_title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+          "source_type": "paper",
+          "score": 0.75,
+          "checks": [
+            {
+              "item": "Dataset / Corpus Described",
+              "status": "found"
+            },
+            {
+              "item": "Evaluation Metrics Stated",
+              "status": "found"
+            },
+            {
+              "item": "Code / Random Seeds",
+              "status": "not_found_in_text"
+            }
+          ]
+        },
+        {
+          "source_title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+          "source_type": "paper",
+          "score": 0.75,
+          "checks": [
+            {
+              "item": "Dataset / Corpus Described",
+              "status": "found"
+            },
+            {
+              "item": "Evaluation Metrics Stated",
+              "status": "found"
+            },
+            {
+              "item": "Code / Random Seeds",
+              "status": "not_found_in_text"
+            }
+          ]
+        },
+        {
+          "source_title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+          "source_type": "paper",
+          "score": 0.75,
+          "checks": [
+            {
+              "item": "Dataset / Corpus Described",
+              "status": "found"
+            },
+            {
+              "item": "Evaluation Metrics Stated",
+              "status": "found"
+            },
+            {
+              "item": "Code / Random Seeds",
+              "status": "not_found_in_text"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "studio": {
+    "contradictions": [
+      {
+        "label": "Candidate Conflict (Reranking Latency vs. Accuracy)",
+        "metric": "Recall@10 / Latency",
+        "paper_a": {
+          "title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+          "year": "2026",
+          "claim": "Multi-stage agentic retrieval improves domain precision at higher latency."
+        },
+        "paper_b": {
+          "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+          "year": "2024",
+          "claim": "Single-pass quantized dense retrieval meets strict CPU latency bounds."
+        },
+        "possible_reasons": "Different hardware budgets (agentic multi-step LLM vs. quantized CPU index) and evaluation corpora."
+      }
+    ],
+    "annotations": [
+      {
+        "source_title": "Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.",
+        "source_type": "paper",
+        "items": [
+          {
+            "category": "Methodology",
+            "text": "OpenScholar employs a retrieval‑augmented pipeline with adaptive retrievers and self‑feedback generation, mirroring the proposed extraction‑retrieve‑verify workflow."
+          },
+          {
+            "category": "Evidence Quote",
+            "text": "Synthesizing knowledge from the scientific literature is essential for discovering new directions, refining methodologies and supporting evidence-based decisions, yet the rapid growth of publications makes it increasingly difficult for researchers to stay informed."
+          }
+        ]
+      },
+      {
+        "source_title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+        "source_type": "paper",
+        "items": [
+          {
+            "category": "Methodology",
+            "text": "It implements NLP‑based retrieval‑augmented generation (RAG) pipelines to automatically generate literature reviews, analogous to the proposed extraction‑retrieval‑verification pipeline."
+          },
+          {
+            "category": "Evidence Quote",
+            "text": "The ever -increasing number of research articles provides a huge challenge for manual literature review."
+          }
+        ]
+      },
+      {
+        "source_title": "VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification",
+        "source_type": "paper",
+        "items": [
+          {
+            "category": "Methodology",
+            "text": "It introduces a three‑stage generation process that verifies claims via NLI, selects supporting evidence, and refines answers—mirroring the proposed claim‑verification pipeline."
+          },
+          {
+            "category": "Evidence Quote",
+            "text": "Retrieval-Augmented Generation (RAG) has emerged as a crucial approach for enhancing the responses of large language models (LLMs) with external knowledge sources."
+          }
+        ]
+      }
+    ],
+    "bibtex": [
+      "@article{intellex_demo_1,\n  title={Toward an integrated animal-human nutrition intelligence via agentic retrieval-augmented language models.},\n  author={Luis O Tedeschi and Nicole Greer and Karun Kaniyamattam and Dheeraj Mudireddy and Robert Strong and Praneet Sai Madhu Surabhi and Jian Tao and Ashley Wang},\n  year={2026},\n  journal={Frontiers in nutrition}\n}",
+      "@article{intellex_demo_2,\n  title={Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation},\n  author={Nurshat Fateh Ali and Md. Mahdi Mohtasim and Shakil Mosharrof and T. Gopi Krishna},\n  year={2024},\n  journal={arXiv}\n}",
+      "@article{intellex_demo_3,\n  title={VeriCite: Towards Reliable Citations in Retrieval-Augmented Generation via Rigorous Verification},\n  author={Haosheng Qian and Yixing Fan and Jiafeng Guo and Ruqing Zhang and Qi Chen and Dawei Yin and Xueqi Cheng},\n  year={2025},\n  journal={arXiv}\n}",
+      "@article{intellex_demo_4,\n  title={Development and benchmark validation of PubChat for PubMed-grounded multilingual biomedical literature retrieval.},\n  author={Xuenan Zhuang and Dan Cao and Ruoyu Chen and Yuxuan Wu and Qianjin Feng and Philip Yawen Guo and Gianvito Urgese and Shenghao Fu and Kun-Yu Lin and Zhijun Lin and Zedan Zhang and Ze Yuan and Enrico Borrelli and Feng Wen and Jiaxin Pu and Mengjie Li and Anyi Liang and Zhicong Xu and Zikang Xu and Danling Huang and Taozheng Li and Ingrid Manguera Hojas and Mi Gui and Jiayi Huang and Jing Li and Xinyu Wang and Qi Chen and Yinzhou Zhong and Peibo Chen and Liang Zhang and Jinyun Jiang and Huanzi Lu},\n  year={2026},\n  journal={NPJ digital medicine}\n}",
+      "@article{intellex_demo_5,\n  title={SumLayer-RAG with staged role-play agents for medical complaint handling in public health enforcement.},\n  author={Ya Li and Xiongtao Liang and Jiawei Yang and Chuangang Sha and Jinxia Zeng and Jiao Wang},\n  year={2026},\n  journal={International journal of medical informatics}\n}"
+    ]
+  }
 }

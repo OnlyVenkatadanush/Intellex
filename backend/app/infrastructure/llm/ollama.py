@@ -1,7 +1,9 @@
-import httpx
 import json
 from typing import Type, TypeVar
+
+import httpx
 from pydantic import BaseModel
+
 from backend.app.domain.llm_provider import LLMProvider
 
 T = TypeVar('T', bound=BaseModel)
@@ -24,7 +26,7 @@ class OllamaProvider(LLMProvider):
             },
             "stream": False
         }
-        
+
         async with httpx.AsyncClient() as client:
             response = await client.post(url, json=body, timeout=60.0)
             if response.status_code == 200:

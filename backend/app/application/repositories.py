@@ -1,8 +1,15 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional
+
 from backend.app.domain.models import (
-    UserDomain, SessionDomain, FindingDomain, CitationDomain, DocumentDomain, MemoryDomain
+    CitationDomain,
+    DocumentDomain,
+    FindingDomain,
+    MemoryDomain,
+    SessionDomain,
+    UserDomain,
 )
+
 
 class UserRepository(ABC):
     @abstractmethod

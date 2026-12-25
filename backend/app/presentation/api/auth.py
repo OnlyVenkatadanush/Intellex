@@ -1,8 +1,12 @@
+import secrets
 import uuid
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 
+import httpx
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -100,6 +104,106 @@ async def login(request: Request, response: Response, credentials: UserLogin, db
 async def logout(response: Response):
     response.delete_cookie(key=settings.COOKIE_NAME, path="/")
     return {"status": "logged_out"}
+
+
+@router.get("/providers", response_model=dict)
+async def auth_providers():
+    return {
+        "google": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET),
+    }
+
+
+@router.get("/google/login")
+async def google_login():
+    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env.",
+        )
+    state = secrets.token_urlsafe(24)
+    params = urlencode(
+        {
+            "client_id": settings.GOOGLE_CLIENT_ID,
+            "redirect_uri": settings.GOOGLE_REDIRECT_URI,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state,
+            "access_type": "offline",
+            "prompt": "select_account",
+        }
+    )
+    resp = RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+    resp.set_cookie(
+        key="intellex_oauth_state",
+        value=state,
+        httponly=True,
+        samesite="lax",
+        max_age=600,
+        path="/",
+    )
+    return resp
+
+
+@router.get("/google/callback")
+async def google_callback(
+    request: Request,
+    code: str = "",
+    state: str = "",
+    db: Session = Depends(get_db),
+):
+    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
+        raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Google OAuth not configured.")
+
+    cookie_state = request.cookies.get("intellex_oauth_state")
+    if not cookie_state or not state or cookie_state != state:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid OAuth state.")
+    if not code:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing OAuth authorization code.")
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        token_res = await client.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": code,
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "redirect_uri": settings.GOOGLE_REDIRECT_URI,
+                "grant_type": "authorization_code",
+            },
+        )
+        if token_res.status_code != 200:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Google token exchange failed.")
+        access_token = token_res.json().get("access_token")
+
+        user_res = await client.get(
+            "https://www.googleapis.com/oauth2/v2/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        if user_res.status_code != 200:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Failed to fetch Google user profile.")
+        email = (user_res.json().get("email") or "").strip().lower()
+
+    if not email:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Google account email unavailable.")
+
+    repo = SqlAlchemyUserRepository(db)
+    user = await repo.get_by_email(email)
+    if not user:
+        user_domain = UserDomain(
+            id=str(uuid.uuid4()),
+            email=email,
+            password_hash=None,
+            role="Researcher",
+            created_at=datetime.now(timezone.utc),
+        )
+        user = await repo.create(user_domain)
+
+    jwt_token = create_access_token(data={"user_id": user.id, "email": user.email, "role": user.role})
+    redirect = RedirectResponse(url=f"{settings.FRONTEND_URL.rstrip('/')}/workspace")
+    _set_auth_cookie(redirect, jwt_token)
+    redirect.delete_cookie(key="intellex_oauth_state", path="/")
+    logger.info("user_logged_in_oauth", user_id=user.id)
+    return redirect
 
 
 @router.get("/me", response_model=UserResponse)

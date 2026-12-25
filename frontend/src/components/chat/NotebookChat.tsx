@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Send } from "lucide-react";
 import { apiFetch, streamSSE } from "@/lib/api";
 import CitationPopover from "@/components/chat/CitationPopover";
+import ChatMarkdown from "@/components/chat/ChatMarkdown";
 import type { ChatCitation, ChatMessage } from "@/types/notebook";
 
 interface Props {
@@ -107,13 +108,21 @@ export default function NotebookChat({ notebookId, initialMessages, isDemo = fal
           messages.map((msg) => (
             <div key={msg.id} className={`flex flex-col gap-1.5 ${msg.role === "user" ? "items-end" : "items-start"}`}>
               <div
-                className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+                className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
                   msg.role === "user"
-                    ? "bg-white text-black font-medium"
+                    ? "bg-white text-black font-medium whitespace-pre-wrap"
                     : "bg-neutral-900 border border-neutral-800 text-neutral-100"
                 }`}
               >
-                {msg.content || (sending ? "Thinking..." : "")}
+                {msg.role === "user" ? (
+                  msg.content
+                ) : msg.content ? (
+                  <ChatMarkdown content={msg.content} />
+                ) : sending ? (
+                  "Thinking..."
+                ) : (
+                  ""
+                )}
               </div>
               {msg.citations?.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">

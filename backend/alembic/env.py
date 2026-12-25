@@ -5,10 +5,9 @@ from sqlalchemy import engine_from_config, pool
 from backend.app.config import settings
 from backend.app.database import Base
 import backend.app.infrastructure.db.models  # noqa: F401
-import backend.app.infrastructure.db.graph_models  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

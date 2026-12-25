@@ -1,16 +1,11 @@
-version: '3.8'
-
 services:
-  # ── PostgreSQL with pgvector ─────────────────────────────────────────────────
-  db:
-    image: pgvector/pgvector:16-pgdg
-    container_name: intellex_db
-    restart: always
-    env_file:
-      - ./backend/.env
+  postgres:
+    image: postgres:16-alpine
+    container_name: intellex_postgres
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-intellex_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-intellex_secure_password_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-intellex_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-intellex_db}
     ports:
       - "${DB_PORT:-5432}:5432"
@@ -21,36 +16,90 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 15s
+      start_period: 10s
 
-  # ── FastAPI Backend ──────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: intellex_redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    container_name: intellex_qdrant
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:6333/readyz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: intellex_backend
-    restart: always
+    restart: unless-stopped
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     env_file:
       - ./backend/.env
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-development}
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-intellex_user}:${POSTGRES_PASSWORD:-intellex_secure_password_2026}@db:5432/${POSTGRES_DB:-intellex_db}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-intellex_user}:${POSTGRES_PASSWORD:-intellex_dev_password}@postgres:5432/${POSTGRES_DB:-intellex_db}
+      - REDIS_URL=redis://redis:6379/0
+      - QDRANT_URL=http://qdrant:6333
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    command: sh -c "alembic -c backend/alembic.ini upgrade head && uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"
     depends_on:
-      db:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 20s
-    volumes:
-      - upload_tmp:/tmp/uploads  # Temporary upload scratch space
 
-  # ── Next.js Frontend ─────────────────────────────────────────────────────────
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: intellex_worker
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-intellex_user}:${POSTGRES_PASSWORD:-intellex_dev_password}@postgres:5432/${POSTGRES_DB:-intellex_db}
+      - REDIS_URL=redis://redis:6379/0
+      - QDRANT_URL=http://qdrant:6333
+    command: arq backend.app.worker.WorkerSettings
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
   frontend:
     build:
       context: ./frontend
@@ -58,7 +107,7 @@ services:
       args:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     container_name: intellex_frontend
-    restart: always
+    restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     environment:
@@ -70,5 +119,7 @@ services:
 volumes:
   postgres_data:
     name: intellex_postgres_data
-  upload_tmp:
-    name: intellex_upload_tmp
+  redis_data:
+    name: intellex_redis_data
+  qdrant_data:
+    name: intellex_qdrant_data

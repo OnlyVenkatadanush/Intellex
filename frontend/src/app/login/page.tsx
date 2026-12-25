@@ -1,229 +1,116 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+import { Sparkles } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
     setLoading(true);
-
-    const endpoint = isRegister ? "/api/auth/register" : "/api/auth/login";
-
     try {
-      const payload = isRegister
-        ? { email: email.trim(), password, role: "Researcher" }
-        : { email: email.trim(), password };
-
-      const res = await fetch(`${API_BASE}${endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail || "Authentication request failed.");
-      }
-
       if (isRegister) {
-        setIsRegister(false);
-        setSuccess("Account successfully registered! Logging you into your workspace...");
-        // Auto-login
-        const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
+        await apiFetch("/api/auth/register", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email.trim(), password })
+          body: JSON.stringify({ email: email.trim(), password }),
         });
-        if (loginRes.ok) {
-          const data = await loginRes.json();
-          localStorage.setItem("intellex_token", data.access_token);
-          router.push("/");
-          return;
-        }
-      } else {
-        const data = await res.json();
-        localStorage.setItem("intellex_token", data.access_token);
-        router.push("/");
       }
-    } catch (err: any) {
-      setError(err.message || "Failed to authenticate.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleQuickDemo = async () => {
-    setError("");
-    setSuccess("Connecting with Intellex demo researcher profile...");
-    setLoading(true);
-
-    const demoEmail = "researcher@intellex.ai";
-    const demoPassword = "EnterpriseResearch2026!";
-
-    try {
-      // 1. Try login
-      let res = await fetch(`${API_BASE}/api/auth/login`, {
+      await apiFetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: demoEmail, password: demoPassword })
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-
-      // 2. If not found, register first then login
-      if (res.status === 401 || res.status === 404) {
-        await fetch(`${API_BASE}/api/auth/register`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: demoEmail, password: demoPassword, role: "Lead Investigator" })
-        });
-        res = await fetch(`${API_BASE}/api/auth/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: demoEmail, password: demoPassword })
-        });
-      }
-
-      if (!res.ok) {
-        throw new Error("Unable to initialize demo session.");
-      }
-
-      const data = await res.json();
-      localStorage.setItem("intellex_token", data.access_token);
       router.push("/");
-    } catch (err: any) {
-      setError(err.message || "Demo login failed.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-wrapper" suppressHydrationWarning>
-      <div className="auth-card" suppressHydrationWarning>
-        <div className="auth-header">
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}>
-            <div className="logo-icon" style={{ width: "48px", height: "48px", fontSize: "1.2rem" }}>IX</div>
+    <main className="min-h-screen bg-black text-white flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-950 p-7 space-y-6">
+        <div className="text-center space-y-2">
+          <div className="w-11 h-11 rounded-xl bg-white text-black font-extrabold text-lg flex items-center justify-center mx-auto">
+            IX
           </div>
-          <h1 className="auth-title">Intellex</h1>
-          <p style={{ color: "#a3a3a3", fontSize: "0.9rem", marginTop: "0.25rem" }}>
-            Multi-Agent Autonomous Research Platform
+          <h1 className="text-2xl font-bold tracking-tight">Intellex</h1>
+          <p className="text-xs text-neutral-400">
+            Evidence-backed Research Idea Validator &amp; Notebooks
           </p>
         </div>
 
+        <Link
+          href="/demo"
+          className="w-full flex items-center justify-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+        >
+          <Sparkles className="w-4 h-4" />
+          Explore Live Validated Notebook Demo (No Sign-in)
+        </Link>
+
         {error && (
-          <div style={{
-            background: "rgba(239, 68, 68, 0.12)",
-            border: "1px solid var(--error)",
-            color: "#ef4444",
-            padding: "0.75rem 1rem",
-            borderRadius: "8px",
-            fontSize: "0.85rem",
-            marginBottom: "1.25rem"
-          }}>
+          <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
             {error}
           </div>
         )}
 
-        {success && (
-          <div style={{
-            background: "rgba(16, 185, 129, 0.12)",
-            border: "1px solid var(--success)",
-            color: "#10b981",
-            padding: "0.75rem 1rem",
-            borderRadius: "8px",
-            fontSize: "0.85rem",
-            marginBottom: "1.25rem"
-          }}>
-            {success}
-          </div>
-        )}
-
-        <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <div className="form-group">
-            <label className="form-label">Work Email</label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-neutral-300 mb-1">Email</label>
             <input
               type="email"
-              className="form-input"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="researcher@intellex.ai"
-              required
+              placeholder="researcher@university.edu"
+              className="w-full rounded-lg bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-white"
             />
           </div>
-
-          <div className="form-group">
-            <label className="form-label">Password</label>
+          <div>
+            <label className="block text-xs font-medium text-neutral-300 mb-1">Password</label>
             <input
               type="password"
-              className="form-input"
+              required
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              required
-              minLength={6}
+              placeholder="Minimum 8 characters"
+              className="w-full rounded-lg bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-white"
             />
           </div>
-
-          <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: "0.5rem" }}>
-            {loading ? "Authenticating..." : isRegister ? "Create Researcher Account" : "Access Workspace"}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-white text-black py-2.5 text-sm font-semibold hover:bg-neutral-200 disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? "Please wait..." : isRegister ? "Create Account" : "Sign In"}
           </button>
         </form>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", margin: "1.25rem 0" }}>
-          <div style={{ flex: 1, height: "1px", background: "var(--border-color)" }} />
-          <span style={{ fontSize: "0.75rem", color: "#a3a3a3", textTransform: "uppercase" }}>Or</span>
-          <div style={{ flex: 1, height: "1px", background: "var(--border-color)" }} />
-        </div>
-
-        <button
-          onClick={handleQuickDemo}
-          className="btn"
-          disabled={loading}
-          style={{
-            background: "#ffffff",
-            border: "1px solid #ffffff",
-            color: "#000000",
-            fontWeight: "700"
-          }}
-        >
-          🚀 1-Click Instant Demo Login
-        </button>
-
-        <div style={{ marginTop: "1.5rem", textAlign: "center", fontSize: "0.85rem" }}>
-          <span style={{ color: "#a3a3a3" }}>
-            {isRegister ? "Already registered with Intellex?" : "Need a new research profile?"}
-          </span>{" "}
+        <p className="text-center text-xs text-neutral-400">
+          {isRegister ? "Already have an account?" : "Need a researcher account?"}{" "}
           <button
+            type="button"
             onClick={() => {
-              setIsRegister(!isRegister);
+              setIsRegister((v) => !v);
               setError("");
-              setSuccess("");
             }}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#ffffff",
-              textDecoration: "underline",
-              fontWeight: "700",
-              cursor: "pointer"
-            }}
+            className="text-white underline font-semibold cursor-pointer"
           >
-            {isRegister ? "Sign In" : "Register Profile"}
+            {isRegister ? "Sign in" : "Register"}
           </button>
-        </div>
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

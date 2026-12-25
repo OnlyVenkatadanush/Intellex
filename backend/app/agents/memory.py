@@ -32,21 +32,14 @@ class MemoryAgent(Agent):
                 if not claim:
                     continue
 
-                # Use the actual session owner user_id from state
-                # state.user_id is set by the ResearchManager before pipeline execution
                 owner_id = getattr(state, "user_id", None) or state.session_id
-
-                # Real embeddings would call Gemini text-embedding-004 here.
-                # Using a deterministic zero-vector as placeholder until embedding
-                # service is configured — the vector search fallback handles this gracefully.
-                placeholder_embedding = [0.0] * 768
 
                 try:
                     db_mem = DBMemory(
                         id=str(uuid.uuid4()),
                         user_id=owner_id,
                         content=claim,
-                        embedding=placeholder_embedding
+                        embedding=None
                     )
                     self.db.add(db_mem)
                     self.db.commit()

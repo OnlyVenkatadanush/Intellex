@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+      - name: Lint backend
+        run: ruff check backend/app/pipeline backend/app/presentation/api/notebooks.py backend/app/presentation/api/pdfs.py backend/app/presentation/api/auth.py backend/app/utils/prompt_guard.py backend/app/utils/cache.py backend/app/utils/event_bus.py backend/app/utils/search_tools.py backend/app/infrastructure/vector backend/eval
+      - name: Verify Alembic migrations
+        env:
+          DATABASE_URL: sqlite:///./ci_mig.db
+          ENVIRONMENT: test
+          SECRET_KEY: ci-test-secret-key-at-least-32-chars-long
+        run: alembic -c backend/alembic.ini upgrade head
+      - name: Run pytest
+        env:
+          ENVIRONMENT: test
+          SECRET_KEY: ci-test-secret-key-at-least-32-chars-long
+        run: pytest backend/tests -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build

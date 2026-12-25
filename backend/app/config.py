@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_COLLECTION: str = "intellex_passages"
+    PINECONE_API_KEY: str = ""
+    PINECONE_INDEX_NAME: str = "intellex"
+    VECTOR_BACKEND: str = "auto"
 
     SECRET_KEY: str = ""
     ALGORITHM: str = "HS256"

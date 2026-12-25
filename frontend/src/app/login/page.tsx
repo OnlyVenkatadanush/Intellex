@@ -29,7 +29,7 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      router.push("/");
+      router.push("/workspace");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -97,19 +97,24 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-neutral-400">
-          {isRegister ? "Already have an account?" : "Need a researcher account?"}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setIsRegister((v) => !v);
-              setError("");
-            }}
-            className="text-white underline font-semibold cursor-pointer"
-          >
-            {isRegister ? "Sign in" : "Register"}
-          </button>
-        </p>
+        <div className="flex items-center justify-between text-xs text-neutral-400">
+          <Link href="/" className="hover:text-white transition-colors">
+            &larr; Back to Home
+          </Link>
+          <p>
+            {isRegister ? "Already have an account?" : "Need a researcher account?"}{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister((v) => !v);
+                setError("");
+              }}
+              className="text-white underline font-semibold cursor-pointer"
+            >
+              {isRegister ? "Sign in" : "Register"}
+            </button>
+          </p>
+        </div>
       </div>
     </main>
   );

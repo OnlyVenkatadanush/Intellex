@@ -249,8 +249,10 @@ class TestSearchTools:
     @pytest.mark.asyncio
     async def test_web_search_returns_structure(self, monkeypatch):
         from unittest.mock import AsyncMock
+        from backend.app.config import settings
         from backend.app.utils.search_tools import SearchTools
 
+        monkeypatch.setattr(settings, "TAVILY_API_KEY", "")
         monkeypatch.setattr(SearchTools, "_fallback_search", AsyncMock(return_value=[]))
         results = await SearchTools.web_search("artificial intelligence", max_results=2)
         assert results == []

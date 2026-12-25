@@ -340,3 +340,72 @@ class DBDebate(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     session = relationship("DBSession", back_populates="debates")
+
+
+class DBEntity(Base):
+    __tablename__ = "entities"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    notebook_id = Column(String, ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    work_id = Column(String, ForeignKey("candidate_works.id", ondelete="SET NULL"), nullable=True, index=True)
+    name = Column(String(255), nullable=False)
+    canonical_name = Column(String(255), nullable=False, index=True)
+    entity_type = Column(String(40), nullable=False, index=True)
+    supporting_quote = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class DBClaim(Base):
+    __tablename__ = "claims"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    notebook_id = Column(String, ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    claim_text = Column(Text, nullable=False)
+    claim_type = Column(String(40), nullable=False, default="comparison", index=True)
+    confidence = Column(Float, nullable=False, default=0.0)
+    status = Column(String(32), nullable=False, default="UNSUPPORTED", index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    evidence_links = relationship("DBEvidence", back_populates="claim", cascade="all, delete-orphan")
+
+
+class DBEvidence(Base):
+    __tablename__ = "evidence"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    claim_id = Column(String, ForeignKey("claims.id", ondelete="CASCADE"), nullable=False, index=True)
+    passage_id = Column(String, ForeignKey("work_passages.id", ondelete="SET NULL"), nullable=True, index=True)
+    work_id = Column(String, ForeignKey("candidate_works.id", ondelete="SET NULL"), nullable=True, index=True)
+    verbatim_match = Column(Boolean, nullable=False, default=False)
+    numeric_consistent = Column(Boolean, nullable=False, default=True)
+    entailment_score = Column(Float, nullable=False, default=0.0)
+    metadata_match = Column(Boolean, nullable=False, default=True)
+    verdict = Column(String(32), nullable=False, default="UNSUPPORTED")
+    matched_quote = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    claim = relationship("DBClaim", back_populates="evidence_links")
+
+
+class DBGraphEdge(Base):
+    __tablename__ = "graph_edges"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    notebook_id = Column(String, ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    source_id = Column(String(255), nullable=False, index=True)
+    target_id = Column(String(255), nullable=False, index=True)
+    relation_type = Column(String(64), nullable=False, index=True)
+    weight = Column(Float, nullable=False, default=1.0)
+    metadata_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class DBResearchMemory(Base):
+    __tablename__ = "research_memories"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    notebook_id = Column(String, ForeignKey("notebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    memory_type = Column(String(40), nullable=False, default="note", index=True)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

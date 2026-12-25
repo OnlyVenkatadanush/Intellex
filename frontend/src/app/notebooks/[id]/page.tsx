@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import NotebookSidebar from "@/components/notebooks/NotebookSidebar";
-import NotebookWorkspace from "@/components/notebooks/NotebookWorkspace";
+import NotebookWorkspace, { type WorkspaceStage } from "@/components/notebooks/NotebookWorkspace";
 import { apiFetch, streamSSE } from "@/lib/api";
 import type { ExecutionEvent, IdeaSpec, NotebookDetail, NotebookSummary } from "@/types/notebook";
 
@@ -22,6 +23,11 @@ export default function NotebookPage() {
   const [notebooks, setNotebooks] = useState<NotebookSummary[]>([]);
   const [notebook, setNotebook] = useState<NotebookDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [initialStage] = useState<WorkspaceStage | undefined>(() => {
+    if (typeof window === "undefined") return undefined;
+    const view = new URLSearchParams(window.location.search).get("view");
+    return view === "idea" || view === "findings" || view === "chat" || view === "studio" ? view : undefined;
+  });
   const streamAbortRef = useRef<AbortController | null>(null);
 
   const loadAll = useCallback(async () => {
@@ -37,7 +43,7 @@ export default function NotebookPage() {
     } catch (err) {
       const status = (err as Error & { status?: number }).status;
       if (status === 401) router.push("/login");
-      else if (status === 404) router.push("/");
+      else if (status === 404) router.push("/workspace");
     } finally {
       setLoading(false);
     }
@@ -97,7 +103,7 @@ export default function NotebookPage() {
         if (!active) return;
         const status = (err as Error & { status?: number }).status;
         if (status === 401) router.push("/login");
-        else if (status === 404) router.push("/");
+        else if (status === 404) router.push("/workspace");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -139,7 +145,7 @@ export default function NotebookPage() {
 
   const handleDelete = async (id: string) => {
     await apiFetch(`/api/notebooks/${id}`, { method: "DELETE" });
-    if (id === notebookId) router.push("/");
+    if (id === notebookId) router.push("/workspace");
     else setNotebooks((prev) => prev.filter((n) => n.id !== id));
   };
 
@@ -165,9 +171,18 @@ export default function NotebookPage() {
         onDelete={handleDelete}
         onLogout={handleLogout}
       />
-      <main className="flex-1 p-5 md:p-8 overflow-y-auto">
+      <main className="flex-1 p-5 md:p-8 overflow-y-auto space-y-4">
+        <div className="flex items-center gap-2 text-xs text-neutral-400">
+          <Link href="/workspace" className="hover:text-white transition-colors">
+            Workspace
+          </Link>
+          <span>/</span>
+          <span className="text-neutral-200 font-medium truncate">{notebook.title}</span>
+        </div>
         <NotebookWorkspace
+          key={`${notebook.id}-${initialStage ?? "auto"}`}
           notebook={notebook}
+          initialStage={initialStage}
           onRefresh={loadAll}
           onSaveSpec={handleSaveSpec}
           onValidate={handleValidate}

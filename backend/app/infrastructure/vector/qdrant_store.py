@@ -253,4 +253,19 @@ class QdrantVectorStore:
         return [(round(float(row[0]), 4), round(float(row[1]), 4)) for row in normed]
 
 
-vector_store = QdrantVectorStore()
+def _build_vector_store():
+    backend = settings.VECTOR_BACKEND.lower()
+    use_pinecone = (
+        settings.ENVIRONMENT.lower() != "test"
+        and bool(settings.PINECONE_API_KEY)
+        and backend in ("auto", "pinecone")
+    )
+    if use_pinecone:
+        from backend.app.infrastructure.vector.pinecone_store import PineconeVectorStore
+
+        logger.info("vector_store_selected", backend="pinecone")
+        return PineconeVectorStore()
+    return QdrantVectorStore()
+
+
+vector_store = _build_vector_store()

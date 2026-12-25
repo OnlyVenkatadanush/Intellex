@@ -14,7 +14,9 @@ from backend.app.config import settings
 from backend.app.database import engine, init_db
 from backend.app.presentation.api.analytics import router as analytics_router
 from backend.app.presentation.api.auth import router as auth_router
+from backend.app.presentation.api.discovery import router as discovery_router
 from backend.app.presentation.api.documents import router as documents_router
+from backend.app.presentation.api.studio import router as studio_router
 from backend.app.presentation.api.health import router as health_router
 from backend.app.presentation.api.notebooks import router as notebooks_router
 from backend.app.presentation.api.pdfs import router as pdfs_router
@@ -101,6 +103,8 @@ app.include_router(auth_router)
 app.include_router(sessions_router)
 app.include_router(documents_router)
 app.include_router(pdfs_router)
+app.include_router(discovery_router)
+app.include_router(studio_router)
 app.include_router(notebooks_router)
 app.include_router(health_router)
 app.include_router(analytics_router)

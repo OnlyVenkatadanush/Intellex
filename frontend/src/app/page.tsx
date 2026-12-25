@@ -1,22 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-
-interface SessionItem {
-  id: string;
-  original_query: string;
-  status: string;
-  created_at: string;
-}
-
-interface MemoryItem {
-  id: string;
-  content: string;
-  created_at: string | null;
-}
+import { ArrowRight, Sparkles } from "lucide-react";
+import NotebookSidebar from "@/components/notebooks/NotebookSidebar";
+import { apiFetch } from "@/lib/api";
+import type { NotebookSummary } from "@/types/notebook";
 
 interface UserProfile {
   id: string;
@@ -24,409 +14,177 @@ interface UserProfile {
   role: string;
 }
 
-function getStatusColor(status: string): string {
-  switch (status) {
-    case "COMPLETED": return "var(--success)";
-    case "FAILED": return "var(--error)";
-    case "PLANNING": case "RESEARCHING": case "DEBATING": return "var(--warning)";
-    default: return "var(--text-muted)";
-  }
-}
-
 export default function DashboardPage() {
-  const [query, setQuery] = useState("");
-  const [sessions, setSessions] = useState<SessionItem[]>([]);
-  const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [notebooks, setNotebooks] = useState<NotebookSummary[]>([]);
+  const [rawIdea, setRawIdea] = useState("");
+  const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
   const router = useRouter();
 
-  const getToken = () => localStorage.getItem("intellex_token") ?? "";
-
-  const fetchProfile = useCallback(async (token: string) => {
-    try {
-      const res = await fetch(`${API_BASE}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` }
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiFetch<UserProfile>("/api/auth/me"),
+      apiFetch<NotebookSummary[]>("/api/notebooks?limit=50"),
+    ])
+      .then(([me, list]) => {
+        if (!active) return;
+        setUser(me);
+        setNotebooks(list);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const status = (err as Error & { status?: number }).status;
+        if (status === 401) {
+          router.push("/login");
+          return;
+        }
+        setError(err instanceof Error ? err.message : "Failed to load workspace");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
-      if (res.ok) setUser(await res.json());
-    } catch { /* non-fatal */ }
-  }, []);
-
-  // ── REAL session history fetch (no more fake data) ──────────────────────────
-  const fetchSessions = useCallback(async (token: string) => {
-    const res = await fetch(`${API_BASE}/api/sessions/?limit=50`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (res.status === 401) {
-      localStorage.removeItem("intellex_token");
-      router.push("/login");
-      return;
-    }
-    if (!res.ok) throw new Error("Failed to fetch sessions.");
-    setSessions(await res.json());
+    return () => {
+      active = false;
+    };
   }, [router]);
 
-  const fetchMemories = useCallback(async (token: string) => {
-    try {
-      // Fetch memories using a dummy session approach — or user-level
-      const sessRes = await fetch(`${API_BASE}/api/sessions/?limit=1`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (!sessRes.ok) return;
-      const sessData: SessionItem[] = await sessRes.json();
-      if (sessData.length === 0) return;
-
-      // Get memories from first completed session
-      const completedSess = sessData.find(s => s.status === "COMPLETED");
-      if (!completedSess) return;
-
-      const memRes = await fetch(`${API_BASE}/api/sessions/${completedSess.id}/memory`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (memRes.ok) {
-        const memData = await memRes.json();
-        setMemories(memData.memories || []);
-      }
-    } catch { /* non-fatal */ }
-  }, []);
-
-  useEffect(() => {
-    const token = getToken();
-    if (!token) { router.push("/login"); return; }
-
-    Promise.all([
-      fetchProfile(token),
-      fetchSessions(token),
-      fetchMemories(token),
-    ])
-      .catch(err => setError(err.message || "Failed to load workspace."))
-      .finally(() => setLoading(false));
-  }, [router, fetchProfile, fetchSessions, fetchMemories]);
-
-  const handleCreateSession = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query.trim()) return;
+    if (!rawIdea.trim()) return;
     setCreating(true);
     setError("");
-
     try {
-      const res = await fetch(`${API_BASE}/api/sessions/create`, {
+      const created = await apiFetch<{ id: string }>("/api/notebooks", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`
-        },
-        body: JSON.stringify({ original_query: query.trim() })
+        body: JSON.stringify({ raw_idea: rawIdea.trim(), title: title.trim() || undefined }),
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.detail || "Failed to initialize session.");
-      }
-      const newSess: SessionItem = await res.json();
-      setSessions(prev => [newSess, ...prev]);
-      setQuery("");
-      router.push(`/research/${newSess.id}`);
-    } catch (err: any) {
-      setError(err.message || "Failed to create session.");
-    } finally {
+      router.push(`/notebooks/${created.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create notebook");
       setCreating(false);
     }
   };
 
-  const handleDeleteSession = async (sessionId: string) => {
-    setDeletingId(sessionId);
-    try {
-      await fetch(`${API_BASE}/api/sessions/${sessionId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${getToken()}` }
-      });
-      setSessions(prev => prev.filter(s => s.id !== sessionId));
-    } catch {
-      setError("Failed to delete session.");
-    } finally {
-      setDeletingId(null);
-    }
+  const handleDelete = async (id: string) => {
+    await apiFetch(`/api/notebooks/${id}`, { method: "DELETE" });
+    setNotebooks((prev) => prev.filter((n) => n.id !== id));
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("intellex_token");
+  const handleLogout = async () => {
+    await apiFetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-black text-neutral-400 flex items-center justify-center text-sm">
+        Loading workspace...
+      </div>
+    );
+  }
+
   return (
-    <>
-      {/* ── Navbar ── */}
-      <nav className="navbar" suppressHydrationWarning>
-        <div className="logo-container">
-          <div className="logo-icon">IX</div>
-          <span className="brand-name">Intellex</span>
-        </div>
-        <div className="nav-links">
-          {user && (
-            <span className="user-badge">
-              {user.email} · {user.role}
-            </span>
-          )}
-          <button
-            onClick={handleLogout}
-            style={{
-              background: "none", border: "none",
-              color: "var(--text-muted)", cursor: "pointer", fontSize: "0.9rem"
-            }}
+    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row">
+      <NotebookSidebar
+        notebooks={notebooks}
+        userEmail={user?.email}
+        onDelete={handleDelete}
+        onLogout={handleLogout}
+      />
+
+      <main className="flex-1 p-6 md:p-10 max-w-4xl space-y-8">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">Research Idea Validator</h1>
+            <p className="text-sm text-neutral-400">
+              Extract Problem, Method, Data &amp; Domain, search 6 scholarly indexes, inspect verbatim passages, and chat with PDFs.
+            </p>
+          </div>
+          <Link
+            href="/demo"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
           >
-            Sign Out
+            <Sparkles className="w-3.5 h-3.5" />
+            Open Live Demo
+          </Link>
+        </header>
+
+        {error && (
+          <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleCreate} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-6 space-y-4">
+          <div className="space-y-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400">
+              Optional Notebook Title
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Temporal GNN Sepsis Warning on MIMIC-IV"
+              className="w-full rounded-lg bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-white"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400">
+              Describe Your Paper Idea
+            </label>
+            <textarea
+              rows={5}
+              required
+              minLength={10}
+              value={rawIdea}
+              onChange={(e) => setRawIdea(e.target.value)}
+              placeholder="Describe the research problem you want to solve, proposed method, dataset/evaluation plan, and target domain..."
+              className="w-full rounded-lg bg-neutral-900 border border-neutral-800 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-white"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={creating || rawIdea.trim().length < 10}
+            className="inline-flex items-center gap-2 rounded-lg bg-white text-black px-5 py-2.5 text-sm font-semibold hover:bg-neutral-200 disabled:opacity-40 cursor-pointer"
+          >
+            {creating ? "Extracting 4-field spec..." : "Create Research Notebook"}
+            <ArrowRight className="w-4 h-4" />
           </button>
-        </div>
-      </nav>
+        </form>
 
-      <div className="dashboard-grid">
-        {/* ── Sidebar: Real Session History ── */}
-        <aside className="sidebar">
-          <h3 style={{
-            fontSize: "0.82rem", color: "#a3a3a3",
-            textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: "700"
-          }}>
-            Research History
-          </h3>
-
-          {loading ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              {[...Array(3)].map((_, i) => (
-                <div key={i} style={{
-                  height: "60px", background: "var(--bg-tertiary)",
-                  borderRadius: "8px", opacity: 0.6,
-                  animation: "pulse 1.5s ease-in-out infinite"
-                }} />
-              ))}
-            </div>
-          ) : sessions.length === 0 ? (
-            <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", lineHeight: "1.6" }}>
-              No research sessions yet. Launch your first query above to begin.
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold text-neutral-300">Recent Notebooks</h2>
+          {notebooks.length === 0 ? (
+            <p className="text-xs text-neutral-500">
+              Your created research notebooks will appear here.
             </p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="session-item"
-                  style={{ position: "relative" }}
-                  onClick={() => router.push(`/research/${s.id}`)}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {notebooks.map((nb) => (
+                <Link
+                  key={nb.id}
+                  href={`/notebooks/${nb.id}`}
+                  className="rounded-xl border border-neutral-800 bg-neutral-950 p-4 hover:border-neutral-600 transition-colors space-y-2"
                 >
-                  <span style={{
-                    fontSize: "0.88rem", color: "var(--text-primary)",
-                    fontWeight: "600", display: "-webkit-box",
-                    WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
-                    overflow: "hidden", lineHeight: "1.4"
-                  }}>
-                    {s.original_query}
-                  </span>
-                  <div style={{
-                    display: "flex", justifyContent: "space-between",
-                    alignItems: "center", marginTop: "0.35rem"
-                  }}>
-                    <span style={{ fontSize: "0.72rem", color: getStatusColor(s.status), fontWeight: "600" }}>
-                      ● {s.status}
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-white truncate">{nb.title}</h3>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
+                      {nb.status}
                     </span>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                        {new Date(s.created_at).toLocaleDateString()}
-                      </span>
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleDeleteSession(s.id); }}
-                        disabled={deletingId === s.id}
-                        style={{
-                          background: "none", border: "none", cursor: "pointer",
-                          color: "var(--text-muted)", fontSize: "0.75rem",
-                          padding: "2px 4px", borderRadius: "4px",
-                          opacity: deletingId === s.id ? 0.4 : 1,
-                          transition: "color 0.2s"
-                        }}
-                        title="Delete session"
-                      >
-                        ✕
-                      </button>
-                    </div>
                   </div>
-                </div>
+                  <p className="text-xs text-neutral-400 line-clamp-2">{nb.raw_idea}</p>
+                </Link>
               ))}
             </div>
           )}
-        </aside>
-
-        {/* ── Main Content ── */}
-        <main className="main-content">
-          {/* Hero Query Card */}
-          <div style={{
-            background: "#080808",
-            border: "1px solid var(--border-color)", borderRadius: "14px",
-            padding: "2.5rem", display: "flex", flexDirection: "column", gap: "1.25rem",
-            boxShadow: "0 20px 50px rgba(0,0,0,0.9)"
-          }}>
-            <h1 style={{ fontSize: "2.25rem", fontWeight: "800", color: "#ffffff", letterSpacing: "-0.03em" }}>
-              Launch Autonomous Research
-            </h1>
-            <p style={{ color: "#d4d4d4", fontSize: "1rem", lineHeight: "1.7" }}>
-              Formulate a research question — the multi-agent system will gather evidence from Crossref, PubMed, and arXiv, debate contradictions, fact-check every claim, and synthesize a structured dossier.
-            </p>
-
-            {error && (
-              <div style={{
-                background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.3)",
-                borderRadius: "8px", padding: "0.75rem 1rem",
-                color: "var(--error)", fontSize: "0.9rem"
-              }}>
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleCreateSession} style={{ marginTop: "0.5rem" }}>
-              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-                <input
-                  id="research-query-input"
-                  type="text"
-                  className="form-input"
-                  style={{ flex: 1, minWidth: "280px", padding: "1rem 1.25rem", fontSize: "1.05rem" }}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="e.g. Current efficacy and cardiovascular outcomes of GLP-1 receptor agonists"
-                  required
-                  maxLength={1000}
-                  disabled={creating}
-                />
-                <button
-                  id="launch-research-btn"
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ width: "auto", padding: "0 2rem", minWidth: "160px" }}
-                  disabled={creating || !query.trim()}
-                >
-                  {creating ? (
-                    <span style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                      <span style={{
-                        width: "14px", height: "14px", border: "2px solid rgba(0,0,0,0.3)",
-                        borderTopColor: "black", borderRadius: "50%",
-                        animation: "spin 0.8s linear infinite"
-                      }} />
-                      Launching...
-                    </span>
-                  ) : "⚡ Launch Research"}
-                </button>
-              </div>
-
-              {/* Starter Query Chips */}
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "1rem" }}>
-                <span style={{ fontSize: "0.8rem", color: "#a3a3a3", alignSelf: "center", fontWeight: "600" }}>Suggested Topics:</span>
-                {[
-                  "CRISPR off-target detection methods & fidelity",
-                  "Solid-state battery electrolyte scalability",
-                  "GLP-1 receptor agonists and cardiovascular mortality",
-                  "Quantum error correction surface codes threshold"
-                ].map((sample, sIdx) => (
-                  <button
-                    key={sIdx}
-                    type="button"
-                    onClick={() => setQuery(sample)}
-                    style={{
-                      background: "#111111",
-                      border: "1px solid #262626",
-                      color: "#ffffff",
-                      borderRadius: "6px",
-                      padding: "0.35rem 0.85rem",
-                      fontSize: "0.78rem",
-                      fontWeight: "500",
-                      cursor: "pointer",
-                      transition: "all 0.15s ease"
-                    }}
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
-            </form>
-
-            {/* Stats Row */}
-            <div style={{ display: "flex", gap: "2rem", marginTop: "0.5rem" }}>
-              {[
-                { label: "Total Sessions", value: sessions.length },
-                { label: "Completed", value: sessions.filter(s => s.status === "COMPLETED").length },
-                { label: "Memory Records", value: memories.length },
-              ].map(stat => (
-                <div key={stat.label} style={{ textAlign: "center" }}>
-                  <div style={{
-                    fontSize: "1.75rem", fontWeight: "700",
-                    background: "linear-gradient(135deg, var(--accent-purple), var(--accent-cyan))",
-                    WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"
-                  }}>
-                    {stat.value}
-                  </div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Memory Bank — Real Data */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <h2 style={{ fontSize: "1.3rem", color: "var(--text-primary)" }}>
-              Research Memory Bank
-              <span style={{
-                marginLeft: "0.75rem", fontSize: "0.8rem",
-                color: "var(--text-muted)", fontWeight: "400"
-              }}>
-                Verified facts from past research sessions
-              </span>
-            </h2>
-
-            <div style={{
-              background: "var(--bg-secondary)", border: "1px solid var(--border-color)",
-              borderRadius: "12px", padding: "1.5rem",
-              display: "flex", flexDirection: "column", gap: "0.75rem"
-            }}>
-              {memories.length === 0 ? (
-                <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                  No verified memories yet. Complete a research session to build your knowledge base.
-                </p>
-              ) : (
-                memories.slice(0, 5).map((mem, idx) => (
-                  <div key={mem.id} style={{
-                    padding: "1rem", background: "var(--bg-tertiary)",
-                    borderRadius: "8px", border: "1px solid var(--border-color)",
-                    borderLeft: "3px solid var(--accent-purple)"
-                  }}>
-                    <span style={{
-                      fontSize: "0.72rem", color: "var(--accent-purple)",
-                      fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em"
-                    }}>
-                      Memory #{idx + 1}
-                    </span>
-                    <p style={{ fontSize: "0.9rem", color: "var(--text-primary)", marginTop: "0.35rem", lineHeight: "1.5" }}>
-                      {mem.content}
-                    </p>
-                    {mem.created_at && (
-                      <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.35rem", display: "block" }}>
-                        {new Date(mem.created_at).toLocaleString()}
-                      </span>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </main>
-      </div>
-
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse {
-          0%, 100% { opacity: 0.4; }
-          50% { opacity: 0.7; }
-        }
-      `}</style>
-    </>
+        </section>
+      </main>
+    </div>
   );
 }

@@ -6,7 +6,6 @@ class UserDomain(BaseModel):
     id: str
     email: EmailStr
     password_hash: Optional[str] = None
-    google_oauth_id: Optional[str] = None
     role: str = "Researcher"
     created_at: datetime
 

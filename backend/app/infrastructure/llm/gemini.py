@@ -1,3 +1,4 @@
+import asyncio
 import httpx
 import json
 import logging
@@ -90,9 +91,6 @@ class GeminiProvider(LLMProvider):
 
     async def generate_text(self, prompt: str, system_prompt: str, temperature: float = 0.2) -> str:
         if not self.api_key:
-            if settings.ENVIRONMENT == "test":
-                from backend.app.infrastructure.llm.manager import MockProvider
-                return await MockProvider().generate_text(prompt, system_prompt, temperature)
             raise ValueError("Gemini API key is not configured in settings.")
 
         # 1. Try primary model
@@ -107,11 +105,6 @@ class GeminiProvider(LLMProvider):
                 return await self._execute_request(self.fallback_model, prompt, system_prompt, temperature)
             except Exception as fb_exc:
                 logger.error(f"Fallback model {self.fallback_model} also failed: {fb_exc}")
-
-        # 3. Test environment fallback only
-        if settings.ENVIRONMENT == "test":
-            from backend.app.infrastructure.llm.manager import MockProvider
-            return await MockProvider().generate_text(prompt, system_prompt, temperature)
 
         raise RuntimeError(f"All Gemini LLM generation attempts failed for model {self.model}.")
 
@@ -148,7 +141,4 @@ class GeminiProvider(LLMProvider):
                 return response_model.model_validate(parsed_json)
             except Exception as rep_exc:
                 logger.error(f"Structured generation failed for {response_model.__name__}: {rep_exc}")
-                if settings.ENVIRONMENT == "test":
-                    from backend.app.infrastructure.llm.manager import MockProvider
-                    return await MockProvider().generate_structured(prompt, system_prompt, response_model, temperature)
                 raise rep_exc

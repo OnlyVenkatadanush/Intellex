@@ -1,38 +1,42 @@
-from pydantic import BaseModel, EmailStr, Field
-from typing import List, Optional, Any
 from datetime import datetime
+from typing import List, Optional
 
-# --- Token Schemas ---
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str
+
 
 class TokenData(BaseModel):
     user_id: Optional[str] = None
     email: Optional[str] = None
     role: Optional[str] = None
 
-# --- User Schemas ---
+
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str = Field(..., min_length=6)
-    role: Optional[str] = "Researcher"
+    password: str = Field(..., min_length=8, max_length=128)
+
 
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(..., min_length=1, max_length=128)
+
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     email: EmailStr
     role: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
 
-# --- Log Schemas ---
 class ExecutionLogResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     session_id: str
     agent_name: str
@@ -41,17 +45,17 @@ class ExecutionLogResponse(BaseModel):
     log_type: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
 
-# --- Citation Schemas ---
 class CitationCreate(BaseModel):
     source_title: str
     source_url: Optional[str] = None
     citation_format: Optional[str] = "APA"
     quote: Optional[str] = None
 
+
 class CitationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     source_title: str
     source_url: Optional[str] = None
@@ -64,11 +68,10 @@ class CitationResponse(BaseModel):
     source_type: Optional[str] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
 
-# --- Finding Schemas ---
 class FindingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     claim: str
     confidence_score: float
@@ -87,23 +90,23 @@ class FindingResponse(BaseModel):
     citations: List[CitationResponse] = []
     created_at: datetime
 
-    class Config:
-        from_attributes = True
 
-# --- Session Schemas ---
 class SessionCreate(BaseModel):
-    original_query: str
+    original_query: str = Field(..., min_length=3, max_length=5000)
+
 
 class SessionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     original_query: str
     status: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
 
 class SessionDetailResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     original_query: str
     status: str
@@ -111,6 +114,3 @@ class SessionDetailResponse(BaseModel):
     created_at: datetime
     findings: List[FindingResponse] = []
     logs: List[ExecutionLogResponse] = []
-
-    class Config:
-        from_attributes = True

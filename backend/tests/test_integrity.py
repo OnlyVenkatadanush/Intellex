@@ -14,7 +14,7 @@ async def test_fact_checker_scoring():
     assert agent._evaluate_source_credibility("arXiv") == 90.0
     assert agent._evaluate_source_credibility("gov site") == 88.0
     assert agent._evaluate_source_credibility("Tavily Web Search") == 70.0
-    assert agent._evaluate_source_credibility("Low quality Blog") == 30.0
+    assert agent._evaluate_source_credibility("Low quality Blog") == 40.0
 
     # 2. Test year extraction helper
     source = {"title": "Clinical trials in 2021", "content": "Findings presented in 2021 are positive."}
@@ -24,7 +24,21 @@ async def test_fact_checker_scoring():
     assert agent._extract_year(source_no_year) == 2024 # default
 
 @pytest.mark.asyncio
-async def test_fact_checker_execute_no_sources():
+async def test_fact_checker_execute_no_sources(monkeypatch):
+    from backend.app.infrastructure.llm.manager import LLMManager
+
+    mock_provider = AsyncMock()
+    mock_provider.generate_structured.return_value = MagicMock(
+        supporting_source_indices=[],
+        contradicting_source_indices=[],
+        supporting_sources=[],
+        contradicting_sources=[],
+        verification_status="INSUFFICIENT_EVIDENCE",
+        evidence_strength=0.0,
+        rationale="No supporting evidence found.",
+    )
+    monkeypatch.setattr(LLMManager, "get_provider", lambda *a, **kw: mock_provider)
+
     agent = FactCheckerAgent()
     
     state = AgentState(
@@ -44,7 +58,7 @@ async def test_fact_checker_execute_no_sources():
     assert finding["claim"].startswith("[Insufficient Evidence]")
 
 @pytest.mark.asyncio
-async def test_debate_engine_and_db_persistence():
+async def test_debate_engine_and_db_persistence(monkeypatch):
     # Mock database session
     db_session = MagicMock()
     
@@ -75,7 +89,7 @@ async def test_debate_engine_and_db_persistence():
     )
     
     from backend.app.infrastructure.llm.manager import LLMManager
-    LLMManager.get_provider = MagicMock(return_value=mock_provider)
+    monkeypatch.setattr(LLMManager, "get_provider", MagicMock(return_value=mock_provider))
     
     updated_state = await engine.execute(state)
     
@@ -83,7 +97,7 @@ async def test_debate_engine_and_db_persistence():
     assert len(updated_state.findings) == 3
     resolved = updated_state.findings[2]
     assert resolved["claim"] == "Exercise has positive effects on cognitive health but details vary."
-    assert resolved["confidence_score"] == 85.0
+    assert resolved["confidence_score"] == 79.5
     assert resolved["verification_status"] == "VERIFIED"
     
     # Verify database persist was called

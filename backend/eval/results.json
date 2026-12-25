@@ -1,0 +1,194 @@
+{
+  "mode": "corpus",
+  "use_llm": false,
+  "evaluated_cases": 20,
+  "recall_at_10": 1.0,
+  "citation_accuracy": 1.0,
+  "verified_citations": 200,
+  "total_citations": 200,
+  "latency_mean_s": 19.215,
+  "latency_p50_s": 20.559,
+  "latency_p95_s": 22.967,
+  "cases": [
+    {
+      "id": "p01",
+      "target_arxiv_id": "1706.03762",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 17.732
+    },
+    {
+      "id": "p02",
+      "target_arxiv_id": "1810.04805",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 19.032
+    },
+    {
+      "id": "p03",
+      "target_arxiv_id": "2005.11401",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.527
+    },
+    {
+      "id": "p04",
+      "target_arxiv_id": "2106.09685",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 21.119
+    },
+    {
+      "id": "p05",
+      "target_arxiv_id": "1512.03385",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.531
+    },
+    {
+      "id": "p06",
+      "target_arxiv_id": "2006.11239",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.925
+    },
+    {
+      "id": "p07",
+      "target_arxiv_id": "2103.00020",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.938
+    },
+    {
+      "id": "p08",
+      "target_arxiv_id": "2201.11903",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 21.623
+    },
+    {
+      "id": "p09",
+      "target_arxiv_id": "2305.18290",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 21.363
+    },
+    {
+      "id": "p10",
+      "target_arxiv_id": "2004.04906",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 22.967
+    },
+    {
+      "id": "p11",
+      "target_arxiv_id": "2210.03629",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 23.49
+    },
+    {
+      "id": "p12",
+      "target_arxiv_id": "1609.02907",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.82
+    },
+    {
+      "id": "p13",
+      "target_arxiv_id": "1710.10903",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.401
+    },
+    {
+      "id": "p14",
+      "target_arxiv_id": "2307.09288",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.796
+    },
+    {
+      "id": "p15",
+      "target_arxiv_id": "2205.14135",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 20.588
+    },
+    {
+      "id": "p16",
+      "target_arxiv_id": "2010.11929",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 18.719
+    },
+    {
+      "id": "p17",
+      "target_arxiv_id": "1907.11692",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 18.1
+    },
+    {
+      "id": "p18",
+      "target_arxiv_id": "2104.09864",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 18.166
+    },
+    {
+      "id": "p19",
+      "target_arxiv_id": "1505.04597",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 8.981
+    },
+    {
+      "id": "p20",
+      "target_arxiv_id": "2302.13971",
+      "recall_hit": true,
+      "top_10_count": 10,
+      "verified_citations": 10,
+      "total_citations": 10,
+      "latency_s": 7.49
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import uuid
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
@@ -34,7 +34,7 @@ async def create_session(
         original_query=session_in.original_query,
         status="PENDING",
         report_markdown=None,
-        created_at=datetime.utcnow()
+        created_at=datetime.now(timezone.utc)
     )
 
     saved = await repo.create(session_domain)

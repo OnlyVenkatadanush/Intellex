@@ -1,412 +1,122 @@
-# 🌌 Intellex — Multi-Agent Autonomous Research Platform
+# Intellex — Research Idea Validator & Notebooks
 
-<div align="center">
-
-### Autonomous Research. Evidence-Driven Intelligence. Explainable Insights.
-
-*An AI-powered Research Operating System that plans, retrieves, verifies, debates, synthesizes, and manages complex research workflows using a multi-agent architecture.*
-
-![Python](https://img.shields.io/badge/Python-3.12+-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green)
-![Next.js](https://img.shields.io/badge/Next.js-Frontend-black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
-![LangGraph](https://img.shields.io/badge/LangGraph-Agent%20Orchestration-orange)
-![Docker](https://img.shields.io/badge/Docker-Containerized-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
-
-</div>
+Intellex is a production-grade **Research Idea Validator** and **Notebook Workspace**. Researchers enter a paper idea, edit the extracted `{Problem, Method, Data, Domain}` specification, search six scholarly and web indexes in parallel, inspect the **10 closest works** marked `same` / `different` per field with verbatim passage provenance (`Abstract` vs `Full Text`), explore an interactive **Similarity Map**, review gaps and **3 refined topics**, upload PDFs, and chat with cited passages.
 
 ---
 
-# 🚀 What is Intellex?
+## Architecture
 
-Intellex is a **Research Operating System (ResearchOS)** designed to automate the entire research lifecycle.
+```mermaid
+flowchart LR
+    UI["Next.js 16 + TypeScript UI<br/>(Notebooks, Similarity Map, Cited Chat, /demo)"]
+    API["FastAPI Gateway<br/>(HttpOnly JWT, SlowAPI, SSE Streamer)"]
+    PG[("PostgreSQL 16<br/>(Alembic Migrations)")]
+    RD[("Redis 7<br/>(ARQ Queue, Cache, Pub/Sub)")]
+    WK["ARQ Worker<br/>(LangGraph Pipeline)"]
+    QD[("Qdrant + FastEmbed<br/>(bge-small-en-v1.5 + MiniLM Reranker)")]
+    SRC["6 Isolated Sources<br/>arXiv · PubMed · Crossref<br/>Semantic Scholar · OpenAlex · Web"]
 
-Unlike traditional AI assistants that simply answer questions, Intellex:
+    UI -->|REST + SSE| API
+    API --> PG
+    API --> RD
+    RD --> WK
+    WK --> PG
+    WK --> QD
+    WK --> SRC
+```
 
-✅ Plans research strategies
-
-✅ Collects evidence from multiple sources
-
-✅ Detects contradictions
-
-✅ Verifies claims
-
-✅ Generates citations
-
-✅ Builds interactive knowledge graphs
-
-✅ Tracks research evolution over time
-
-✅ Produces explainable research reports
-
----
-
-# 🧠 Research Workflow
+### LangGraph Validation Pipeline
 
 ```text
-User Query
-    │
-    ▼
-Chief Research Officer (CRO)
-    │
-    ▼
-Research Manager
-    │
- ┌───────────────────────────────┐
- │      Evidence Layer           │
- ├───────────────────────────────┤
- │ Search Agent                  │
- │ PubMed Agent                  │
- │ arXiv Agent                   │
- │ Crossref Agent                │
- │ Document Intelligence Agent   │
- └───────────────────────────────┘
-                │
-                ▼
- ┌───────────────────────────────┐
- │      Reasoning Layer          │
- ├───────────────────────────────┤
- │ Analysis Agent                │
- │ Debate Agent                  │
- │ Contradiction Agent           │
- │ Trend Agent                   │
- │ Hypothesis Agent              │
- └───────────────────────────────┘
-                │
-                ▼
- ┌───────────────────────────────┐
- │      Quality Layer            │
- ├───────────────────────────────┤
- │ Fact Checker                  │
- │ Citation Engine               │
- │ Confidence Scorer             │
- │ Credibility Engine            │
- └───────────────────────────────┘
-                │
-                ▼
-       Research Report
+plan -> parallel_search (6 sources, fault-isolated)
+     -> deduplicate (DOI / arXiv / PMID / OpenAlex / URL / Title + OA full text)
+     -> chunk_and_embed (tiktoken chunks -> FastEmbed -> Qdrant {user_id, notebook_id})
+     -> retrieve_and_rerank (Qdrant dense + Xenova/ms-marco-MiniLM-L-6-v2)
+     -> compare (10 closest works: same/different on Problem, Method, Data, Domain)
+     -> verify_claims (deterministic verbatim substring & scope check)
+     -> [if weak claims & retry_count < 2 -> retry retrieve/compare]
+     -> report (Similarity Map tree + 2D coords, Gaps, 3 Refined Topics, no-novelty guard)
 ```
 
 ---
 
-# ✨ Core Features
+## Core Capabilities
 
-## 🔍 Multi-Agent Research Engine
-
-* Chief Research Officer (CRO) Planning Agent
-* Evidence Gathering Agents
-* Analysis & Synthesis Agents
-* Debate & Contradiction Resolution
-* Fact Verification Pipeline
-* Automated Citation Generation
+- **Editable 4-Field Extraction**: Extracts `Problem`, `Method`, `Data`, and `Domain` into a draft Research Notebook so researchers can refine every field before launching validation.
+- **6-Source Parallel Search & Resilience**: Queries **arXiv**, **PubMed**, **Crossref**, **Semantic Scholar**, **OpenAlex**, and **Web** (Tavily / Wikipedia + DuckDuckGo) concurrently with per-source rate limiters, circuit breakers, Redis response caching, and partial-failure isolation (a failed source never aborts a run).
+- **Strict Grounding & Honest Scope**: Every comparison claim, research gap, and refined topic is verified against stored `abstract` or `full_text` passages. Weak claims trigger targeted retries (max 2). The system **never claims an idea is new**; when no close match exists, it explicitly states that no close match was found in the searched sources.
+- **Research Notebooks, PDF RAG & Cited Chat**: Each notebook isolates its idea, matched papers, SHA-256 deduplicated PDFs, and streaming chat with interactive hover/click passage citations.
+- **Interactive Similarity Map**: Combines a `d3-hierarchy` pan/zoom/collapse tree with a 2D PCA vector projection scatter view.
+- **Public Live Demo (`/demo`)**: Instant exploration of a real pre-validated notebook snapshot without signup or API keys.
 
 ---
 
-## 📚 Hybrid RAG Pipeline
+## External API Rate Limits & Keys
 
-Supports:
-
-* Academic Papers (arXiv)
-* Medical Literature (PubMed)
-* Crossref Metadata
-* Web Research (Tavily)
-* PDF Documents
-* DOCX Files
-* TXT Files
-* CSV Files
-
-Combines semantic retrieval with live external research.
+| Source | Limit / Pool | Optional Env Variable |
+| :--- | :--- | :--- |
+| **arXiv** | <= 1 req / 3s (`all:` AND-joined) | None |
+| **PubMed E-utilities** | 3 rps (10 rps with key) + `tool` & `email` | `NCBI_API_KEY`, `POLITE_EMAIL` |
+| **Crossref** | Polite Pool (`mailto`, 3–10 rps) | `POLITE_EMAIL` |
+| **Semantic Scholar** | Shared pool (1 rps dedicated with key) | `SEMANTIC_SCHOLAR_API_KEY` |
+| **OpenAlex** | Free API key required for search (`$1/day` free credit) | `OPENALEX_API_KEY`, `POLITE_EMAIL` |
+| **Web Search** | Tavily API or Wikipedia + DuckDuckGo fallback | `TAVILY_API_KEY` |
 
 ---
 
-## 🕸 Interactive Knowledge Graph
+## Security Controls
 
-Intellex automatically constructs dynamic knowledge graphs.
-
-Features:
-
-* Zoom In / Zoom Out
-* Drag Nodes
-* Search Concepts
-* Expand Relationships
-* Collapse Graph Sections
-* Source-to-Finding Navigation
-* Confidence-Based Visualization
-* Interactive Research Exploration
-
-Node Types:
-
-* Topics
-* Concepts
-* Findings
-* Sources
-* Citations
-* Research Sessions
-
-Relationship Types:
-
-* SUPPORTS
-* CONTRADICTS
-* REFERENCES
-* DERIVED_FROM
-* RELATED_TO
+- **Auth & Per-User Isolation**: `bcrypt` password hashing, JWT in `HttpOnly` cookies (with Bearer support), public signup locked to `Researcher` role, and strict `user_id` ownership checks on SQL queries and Qdrant payload filters (`{user_id, notebook_id}`).
+- **Rate Limiting & Input Validation**: `slowapi` backed by Redis, Pydantic v2 schemas, PDF `%PDF-` magic-byte & size checks, and SSRF validation blocking private/loopback full-text URLs.
+- **Prompt Injection Defense**: External abstracts, full texts, and web snippets are sanitized and isolated inside `<untrusted_source>` delimiters; every cited quote is verified verbatim against stored source passages.
 
 ---
 
-## 🎬 Research Replay System
+## Quick Start
 
-Every research session is fully traceable.
-
-Example:
-
-```text
-09:00 Query Submitted
-09:01 CRO Planning
-09:02 Source Retrieval
-09:03 Evidence Collection
-09:04 Contradiction Detection
-09:05 Debate Phase
-09:06 Verification
-09:07 Report Generation
-09:08 Knowledge Graph Creation
-```
-
-Researchers can replay and inspect every step.
-
----
-
-## 🛡 Research Integrity Layer
-
-Intellex is designed to minimize hallucinations.
-
-Features:
-
-* Evidence-Based Findings
-* Source Verification
-* Citation Validation
-* Confidence Scoring
-* Contradiction Detection
-* Explainable Conclusions
-
-Verification States:
-
-* VERIFIED
-* PARTIALLY_VERIFIED
-* CONFLICTING_EVIDENCE
-* INSUFFICIENT_EVIDENCE
-* UNVERIFIED
-
----
-
-## 📈 Knowledge Evolution Engine
-
-Track how knowledge changes over time.
-
-Detect:
-
-* New Findings
-* Updated Findings
-* Deprecated Findings
-* Emerging Trends
-* Research Gaps
-
-Compare current research with previous reports.
-
----
-
-# 🏗 System Architecture
-
-```text
-Frontend (Next.js)
-        │
-        ▼
-FastAPI API Gateway
-        │
-        ▼
-Research Manager
-        │
- ┌─────────────────┐
- │ Agent Layer     │
- └─────────────────┘
-        │
-        ▼
-RAG Engine
-        │
-        ▼
-Vector Search
-(pgvector)
-        │
-        ▼
-PostgreSQL
-        │
-        ▼
-Knowledge Graph
-```
-
----
-
-# ⚙ Technology Stack
-
-### Backend
-
-* Python 3.12+
-* FastAPI
-* SQLAlchemy
-* Pydantic v2
-* LangGraph
-* JWT Authentication
-
-### Frontend
-
-* Next.js
-* TypeScript
-* React
-* Server Components
-* Vanilla CSS Design System
-
-### Database
-
-* PostgreSQL
-* pgvector
-
-### AI & Research
-
-* Gemini API
-* Ollama
-* RAG Pipeline
-* Vector Embeddings
-* NLP
-
-### Infrastructure
-
-* Docker
-* Docker Compose
-* Structured Logging
-* Correlation IDs
-* Health Monitoring
-
----
-
-# 📂 Project Structure
-
-```text
-Intellex/
-│
-├── backend/
-│   ├── domain/
-│   ├── application/
-│   ├── infrastructure/
-│   ├── presentation/
-│   └── utils/
-│
-├── frontend/
-│   ├── app/
-│   ├── components/
-│   └── styles/
-│
-├── docs/
-│
-└── docker-compose.yml
-```
-
----
-
-# 🚀 Getting Started
-
-## Backend
+### Docker Compose (Full Stack)
 
 ```bash
+cp backend/.env.example backend/.env
+docker compose up --build
+```
+
+Services: Frontend (`http://localhost:3000`), Live Demo (`http://localhost:3000/demo`), FastAPI (`http://localhost:8000/api/docs`), PostgreSQL (`5432`), Redis (`6379`), Qdrant (`6333`), and ARQ Worker.
+
+### Local Development
+
+```bash
+# Backend
 cd backend
-
-cp .env.example .env
-
-pip install -r requirements.txt
-
+alembic -c alembic.ini upgrade head
 uvicorn backend.app.main:app --reload
-```
 
----
+# Worker (optional when Redis is running)
+arq backend.app.worker.WorkerSettings
 
-## Frontend
-
-```bash
+# Frontend
 cd frontend
-
-npm install
-
-npm run dev
+npm install && npm run dev
 ```
 
 ---
 
-## Docker
+## Evaluation (`backend/eval/evaluate.py`)
+
+Evaluated across 20 known ML/NLP/Vision/Bio papers described as research ideas (without title leakage) against a 38-paper real arXiv abstract corpus (`offline_corpus.json`) using `BAAI/bge-small-en-v1.5` embeddings, `Xenova/ms-marco-MiniLM-L-6-v2` cross-encoder reranking, Qdrant, and deterministic verbatim verification (`--mode corpus --limit 20`, LLM disabled to isolate retrieval & grounding):
+
+| Metric | Measured Result (`N = 20`) |
+| :--- | :--- |
+| **Recall@10** | `1.0000` (`20 / 20`) |
+| **Citation Accuracy** | `1.0000` (`200 / 200` verbatim verified) |
+| **Latency (Mean)** | `19.215s` |
+| **Latency (p50 / p95)** | `20.559s` / `22.967s` |
+
+Reproduce locally:
 
 ```bash
-docker-compose up --build
+python -m backend.eval.evaluate --mode corpus --limit 20
+python -m backend.eval.evaluate --mode live --limit 20
 ```
 
----
-
-# 📡 API Endpoints
-
-| Method | Endpoint                              | Description             |
-| ------ | ------------------------------------- | ----------------------- |
-| POST   | /api/auth/register                    | Register user           |
-| POST   | /api/auth/login                       | Login                   |
-| POST   | /api/sessions/create                  | Create research session |
-| GET    | /api/sessions/{id}/research           | Execute research        |
-| GET    | /api/sessions/{id}/graph              | Knowledge graph         |
-| GET    | /api/sessions/{id}/replay             | Research replay         |
-| GET    | /api/sessions/{id}/compare/{other_id} | Session comparison      |
-| POST   | /api/documents/upload                 | Upload files            |
-| GET    | /api/health/detailed                  | Health status           |
-
----
-
-# 🧪 Testing
-
-```bash
-pytest backend/tests -v
-```
-
-Includes:
-
-* Unit Tests
-* Integration Tests
-* Agent Workflow Tests
-* Authentication Tests
-* Document Processing Tests
-
----
-
-# 🎯 Why Intellex?
-
-Intellex demonstrates:
-
-* Multi-Agent Systems
-* Agentic AI
-* Retrieval Augmented Generation (RAG)
-* Knowledge Graphs
-* Information Retrieval
-* Research Automation
-* FastAPI Backend Engineering
-* System Design
-* PostgreSQL & Vector Search
-* Explainable AI
-
----
-
-# 📜 License
-
-MIT License
-
----
-
-<div align="center">
-
-### Built for the future of autonomous research.
-
-**Intellex — Research Beyond Search.**
-
-</div>
+> Note on `--mode live`: Without `OPENALEX_API_KEY` or `SEMANTIC_SCHOLAR_API_KEY`, anonymous OpenAlex and Semantic Scholar endpoints return HTTP `429` under load; the pipeline records those sources as degraded and completes using arXiv, PubMed, Crossref, and Web.

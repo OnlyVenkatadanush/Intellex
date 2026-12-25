@@ -97,9 +97,6 @@ class GroqProvider(LLMProvider):
 
     async def generate_text(self, prompt: str, system_prompt: str, temperature: float = 0.2) -> str:
         if not self.api_key:
-            if settings.ENVIRONMENT == "test":
-                from backend.app.infrastructure.llm.manager import MockProvider
-                return await MockProvider().generate_text(prompt, system_prompt, temperature)
             raise ValueError("GROQ_API_KEY is not configured.")
 
         messages = [
@@ -133,9 +130,6 @@ class GroqProvider(LLMProvider):
         temperature: float = 0.2
     ) -> T:
         if not self.api_key:
-            if settings.ENVIRONMENT == "test":
-                from backend.app.infrastructure.llm.manager import MockProvider
-                return await MockProvider().generate_structured(prompt, system_prompt, response_model, temperature)
             raise ValueError("GROQ_API_KEY is not configured.")
 
         schema = json.dumps(response_model.model_json_schema(), indent=2)

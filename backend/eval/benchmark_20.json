@@ -1,0 +1,202 @@
+[
+  {
+    "id": "p01",
+    "arxiv_id": "1706.03762",
+    "title": "Attention Is All You Need",
+    "problem": "Replace recurrent and convolutional sequence transduction models with parallelizable global dependency modeling for machine translation.",
+    "method": "Multi-head scaled dot-product self-attention encoder-decoder with positional encodings.",
+    "data": "WMT 2014 English-German and English-French translation corpora.",
+    "domain": "Natural Language Processing",
+    "search_queries": ["self-attention sequence transduction without recurrence translation WMT 2014"]
+  },
+  {
+    "id": "p02",
+    "arxiv_id": "1810.04805",
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "problem": "Learn deep bidirectional token representations from unlabeled text without task-specific architectures.",
+    "method": "Masked language modeling and next sentence prediction pretraining over transformer encoders.",
+    "data": "BooksCorpus, English Wikipedia, GLUE, SQuAD.",
+    "domain": "Natural Language Processing",
+    "search_queries": ["bidirectional transformer masked language model pretraining GLUE SQuAD"]
+  },
+  {
+    "id": "p03",
+    "arxiv_id": "2005.11401",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "problem": "Reduce factual hallucination and stale parametric memory in knowledge-intensive sequence generation.",
+    "method": "Combine a pretrained seq2seq generator with a differentiable dense Wikipedia passage retriever.",
+    "data": "Natural Questions, TriviaQA, FEVER.",
+    "domain": "Open-Domain QA and NLP",
+    "search_queries": ["retrieval augmented generation parametric non-parametric memory Natural Questions"]
+  },
+  {
+    "id": "p04",
+    "arxiv_id": "2106.09685",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "problem": "Adapt billion-parameter pretrained language models to downstream tasks without storing full parameter checkpoints.",
+    "method": "Freeze base weights and inject trainable low-rank matrix decomposition updates into attention projections.",
+    "data": "RoBERTa and GPT-3 fine-tuning on GLUE, WikiSQL, SAMSum.",
+    "domain": "Parameter-Efficient Fine-Tuning",
+    "search_queries": ["low-rank adaptation frozen weights attention matrix decomposition GPT-3"]
+  },
+  {
+    "id": "p05",
+    "arxiv_id": "1512.03385",
+    "title": "Deep Residual Learning for Image Recognition",
+    "problem": "Prevent optimization degradation when training ultra-deep convolutional neural networks.",
+    "method": "Identity shortcut skip connections learning residual mappings across stacked convolutional layers.",
+    "data": "ImageNet 2012, CIFAR-10, COCO.",
+    "domain": "Computer Vision",
+    "search_queries": ["residual learning skip connections deep image recognition ImageNet"]
+  },
+  {
+    "id": "p06",
+    "arxiv_id": "2006.11239",
+    "title": "Denoising Diffusion Probabilistic Models",
+    "problem": "Generate high-fidelity natural images using tractable variational likelihood training.",
+    "method": "Parameterize reverse Markovian Gaussian noise transitions trained on a reweighted noise-prediction objective.",
+    "data": "CIFAR-10, CelebA-HQ, LSUN.",
+    "domain": "Generative Modeling",
+    "search_queries": ["denoising diffusion probabilistic models variational bound CIFAR-10"]
+  },
+  {
+    "id": "p07",
+    "arxiv_id": "2103.00020",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "problem": "Enable zero-shot visual classification without fixed supervised label sets.",
+    "method": "Jointly train image and text encoders with a symmetric contrastive InfoNCE loss over web image-caption pairs.",
+    "data": "400M image-text pairs evaluated on ImageNet zero-shot transfer.",
+    "domain": "Multimodal Representation Learning",
+    "search_queries": ["contrastive natural language supervision zero-shot visual transfer 400M"]
+  },
+  {
+    "id": "p08",
+    "arxiv_id": "2201.11903",
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "problem": "Improve multi-step arithmetic, commonsense, and symbolic reasoning in frozen large language models.",
+    "method": "Provide few-shot exemplars containing intermediate natural-language reasoning steps prior to final answers.",
+    "data": "GSM8K, SVAMP, ASDiv, AQuA.",
+    "domain": "LLM Reasoning",
+    "search_queries": ["intermediate reasoning steps few-shot prompting arithmetic GSM8K"]
+  },
+  {
+    "id": "p09",
+    "arxiv_id": "2305.18290",
+    "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+    "problem": "Align language models to human preference rankings without unstable reinforcement learning loops.",
+    "method": "Reparameterize the Bradley-Terry reward model into a closed-form supervised binary cross-entropy policy objective.",
+    "data": "IMDb sentiment, Anthropic HH, Reddit TL;DR.",
+    "domain": "LLM Alignment",
+    "search_queries": ["direct preference optimization without reward model RLHF Anthropic HH"]
+  },
+  {
+    "id": "p10",
+    "arxiv_id": "2004.04906",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "problem": "Outperform sparse lexical BM25 retrieval in open-domain question answering.",
+    "method": "Dual-encoder BERT bi-encoder trained with in-batch and BM25 hard negatives.",
+    "data": "Natural Questions, TriviaQA, WebQuestions, CuratedTREC.",
+    "domain": "Information Retrieval",
+    "search_queries": ["dense passage retrieval dual encoder in-batch negatives Natural Questions"]
+  },
+  {
+    "id": "p11",
+    "arxiv_id": "2210.03629",
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "problem": "Reduce error propagation and hallucination in interactive decision making and multi-hop QA.",
+    "method": "Interleave verbal reasoning traces with task-specific external tool actions in a single prompt loop.",
+    "data": "HotpotQA, FEVER, ALFWorld, WebShop.",
+    "domain": "LLM Agents",
+    "search_queries": ["interleaved reasoning traces acting language models HotpotQA ALFWorld"]
+  },
+  {
+    "id": "p12",
+    "arxiv_id": "1609.02907",
+    "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+    "problem": "Classify nodes in partially labeled citation and social graphs using local neighborhood structure.",
+    "method": "Localized first-order approximation of spectral graph convolutions with layer-wise propagation.",
+    "data": "Cora, Citeseer, PubMed, NELL.",
+    "domain": "Graph Machine Learning",
+    "search_queries": ["semi-supervised graph convolutional networks spectral approximation Cora Citeseer"]
+  },
+  {
+    "id": "p13",
+    "arxiv_id": "1710.10903",
+    "title": "Graph Attention Networks",
+    "problem": "Aggregate variable-sized graph neighborhoods without knowing the full graph structure upfront.",
+    "method": "Masked self-attention layers computing learnable attention weights over one-hop neighbors.",
+    "data": "Cora, Citeseer, PubMed, PPI.",
+    "domain": "Graph Machine Learning",
+    "search_queries": ["masked self-attention graph neighborhoods node classification Cora PPI"]
+  },
+  {
+    "id": "p14",
+    "arxiv_id": "2307.09288",
+    "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+    "problem": "Develop safe, open-weights conversational foundation models competitive with closed systems.",
+    "method": "Autoregressive transformer with grouped-query attention, supervised fine-tuning, and iterative RLHF.",
+    "data": "2T public tokens, MMLU, HumanEval, ToxiGen.",
+    "domain": "Foundation Models",
+    "search_queries": ["open foundation fine-tuned chat models grouped-query attention 2T tokens"]
+  },
+  {
+    "id": "p15",
+    "arxiv_id": "2205.14135",
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+    "problem": "Eliminate quadratic HBM memory bottleneck of exact self-attention on long sequences.",
+    "method": "Tile attention blocks inside GPU SRAM and recompute softmax normalization in backward pass without approximation.",
+    "data": "GPT-2, Long Range Arena, Path-X.",
+    "domain": "ML Systems",
+    "search_queries": ["IO-aware exact attention SRAM tiling HBM Long Range Arena"]
+  },
+  {
+    "id": "p16",
+    "arxiv_id": "2010.11929",
+    "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "problem": "Apply standard NLP transformer encoders directly to image classification without convolutional inductive bias.",
+    "method": "Split images into 16x16 linear patch embeddings with positional encodings fed to a transformer encoder.",
+    "data": "ImageNet-21k, JFT-300M, CIFAR-100.",
+    "domain": "Computer Vision",
+    "search_queries": ["16x16 image patches pure transformer encoder ImageNet classification"]
+  },
+  {
+    "id": "p17",
+    "arxiv_id": "1907.11692",
+    "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+    "problem": "Determine whether original bidirectional masked pretraining was undertrained.",
+    "method": "Remove next sentence prediction, train longer with larger batches and dynamic masking.",
+    "data": "BookCorpus, CC-News, OpenWebText, GLUE, RACE.",
+    "domain": "Natural Language Processing",
+    "search_queries": ["robustly optimized bidirectional transformer dynamic masking remove next sentence prediction"]
+  },
+  {
+    "id": "p18",
+    "arxiv_id": "2104.09864",
+    "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+    "problem": "Incorporate explicit relative token position dependency into linear and standard self-attention.",
+    "method": "Multiply query and key representations by position-dependent rotation matrices in complex space.",
+    "data": "WikiText-103, GLUE, CAIL2019.",
+    "domain": "Transformer Architectures",
+    "search_queries": ["rotary position embedding rotation matrix relative distance self-attention"]
+  },
+  {
+    "id": "p19",
+    "arxiv_id": "1505.04597",
+    "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+    "problem": "Achieve precise pixel-level biomedical microscopy segmentation from very few annotated training images.",
+    "method": "Symmetric contracting context path and expanding localization path joined by high-resolution skip concatenations.",
+    "data": "ISBI electron microscopy neuronal structures and cell tracking.",
+    "domain": "Biomedical Imaging",
+    "search_queries": ["contracting expanding symmetric convolutional network skip connections biomedical cell segmentation"]
+  },
+  {
+    "id": "p20",
+    "arxiv_id": "2302.13971",
+    "title": "LLaMA: Open and Efficient Foundation Language Models",
+    "problem": "Train high-performing foundation language models using exclusively publicly available corpora.",
+    "method": "Decoder-only transformer using RMSNorm pre-normalization, SwiGLU activations, and rotary embeddings.",
+    "data": "1.4T public tokens evaluated on MMLU, CommonSenseQA, GSM8K.",
+    "domain": "Foundation Models",
+    "search_queries": ["foundation language models exclusively publicly available datasets RMSNorm SwiGLU 1.4T"]
+  }
+]

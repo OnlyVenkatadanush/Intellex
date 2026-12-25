@@ -42,10 +42,10 @@ class TestDocumentParsers:
         result = DocumentParser.parse_csv(b"")
         assert "Empty" in result
 
-    def test_parse_image_returns_ocr_placeholder(self):
+    def test_parse_unsupported_image_raises(self):
         from backend.app.utils.document_parsers import DocumentParser
-        result = DocumentParser.parse_image("test.png", b"\x89PNG\r\n" + b"\x00" * 100)
-        assert "Image" in result or "OCR" in result or "Filename" in result
+        with pytest.raises(ValueError, match="Unsupported text extraction format"):
+            DocumentParser.parse_file("test.png", b"\x89PNG\r\n" + b"\x00" * 100)
 
     def test_parse_file_dispatch_txt(self):
         from backend.app.utils.document_parsers import DocumentParser
@@ -198,30 +198,59 @@ class TestReliability:
 
 class TestSearchTools:
     @pytest.mark.asyncio
-    async def test_arxiv_returns_list(self):
+    async def test_arxiv_returns_list(self, monkeypatch):
+        from unittest.mock import AsyncMock, MagicMock
+        import httpx
         from backend.app.utils.search_tools import SearchTools
-        # Real arXiv call (integration) — skip if no network
-        try:
-            results = await SearchTools.fetch_arxiv_papers("transformer attention mechanism", max_results=2)
-            assert isinstance(results, list)
-            if results:
-                assert "title" in results[0]
-                assert "url" in results[0]
-                assert "content" in results[0]
-                assert results[0]["source"] == "arXiv Academic API"
-        except Exception:
-            pytest.skip("arXiv API not reachable in test environment")
+
+        xml_payload = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<feed xmlns="http://www.w3.org/2005/Atom">'
+            "<entry>"
+            "<id>http://arxiv.org/abs/1706.03762v7</id>"
+            "<published>2017-06-12T17:57:34Z</published>"
+            "<title>Attention Is All You Need</title>"
+            "<summary>We propose a new simple network architecture, the Transformer.</summary>"
+            "<author><name>Ashish Vaswani</name></author>"
+            "</entry>"
+            "</feed>"
+        )
+        mock_response = MagicMock(status_code=200, text=xml_payload)
+        mock_client = AsyncMock()
+        mock_client.__aenter__.return_value.get = AsyncMock(return_value=mock_response)
+        monkeypatch.setattr(httpx, "AsyncClient", lambda *a, **kw: mock_client)
+
+        results = await SearchTools.fetch_arxiv_papers("transformer attention mechanism", max_results=2)
+        assert len(results) == 1
+        assert results[0]["title"] == "Attention Is All You Need"
+        assert results[0]["source"] == "arXiv Academic API"
 
     @pytest.mark.asyncio
-    async def test_web_search_fallback_returns_list(self):
+    async def test_web_search_fallback_returns_list(self, monkeypatch):
+        from unittest.mock import AsyncMock, MagicMock
+        import httpx
         from backend.app.utils.search_tools import SearchTools
-        # No Tavily key configured — should fall back to Wikipedia or mock
+
+        wiki_payload = {"query": {"search": [{"title": "Machine learning", "snippet": "ML study", "pageid": 123}]}}
+        ddg_payload = {"AbstractText": "ML overview", "Heading": "Machine learning", "AbstractURL": "https://example.org", "RelatedTopics": []}
+
+        async def fake_get(url, **kwargs):
+            if "wikipedia" in url:
+                return MagicMock(status_code=200, json=lambda: wiki_payload)
+            return MagicMock(status_code=200, json=lambda: ddg_payload)
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__.return_value.get = fake_get
+        monkeypatch.setattr(httpx, "AsyncClient", lambda *a, **kw: mock_client)
+
         results = await SearchTools._fallback_search("machine learning", max_results=2)
-        assert isinstance(results, list)
+        assert len(results) == 2
 
     @pytest.mark.asyncio
-    async def test_web_search_returns_structure(self):
+    async def test_web_search_returns_structure(self, monkeypatch):
+        from unittest.mock import AsyncMock
         from backend.app.utils.search_tools import SearchTools
+
+        monkeypatch.setattr(SearchTools, "_fallback_search", AsyncMock(return_value=[]))
         results = await SearchTools.web_search("artificial intelligence", max_results=2)
-        assert isinstance(results, list)
-        # Even empty list is valid (network may be unavailable)
+        assert results == []

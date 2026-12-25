@@ -1,41 +1,33 @@
-import uuid
 import logging
 import re
-from datetime import datetime
+import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
-
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
+
+from backend.app.config import settings
 from backend.app.database import get_db
 from backend.app.infrastructure.db.models import DBDocument, DBSession
-from backend.app.utils.auth_helpers import get_current_user
 from backend.app.infrastructure.db.models import DBUser as User
+from backend.app.utils.auth_helpers import get_current_user
 from backend.app.utils.document_parsers import DocumentParser
-from backend.app.config import settings
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 logger = logging.getLogger(__name__)
 
-# Allowed MIME types mapped to file categories
 ALLOWED_MIME_TYPES = {
     "application/pdf": "PDF",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
     "text/plain": "TXT",
     "text/csv": "CSV",
     "application/csv": "CSV",
-    "image/png": "IMAGE",
-    "image/jpeg": "IMAGE",
-    "image/jpg": "IMAGE",
 }
 
-ALLOWED_EXTENSIONS = {"pdf", "docx", "txt", "csv", "png", "jpg", "jpeg"}
+ALLOWED_EXTENSIONS = {"pdf", "docx", "txt", "csv"}
 
-# Magic bytes signatures for basic file type verification
 MAGIC_BYTES = {
     b"%PDF": "PDF",
-    b"PK\x03\x04": "DOCX",  # ZIP container (docx)
-    b"\xff\xd8\xff": "IMAGE",  # JPEG
-    b"\x89PNG": "IMAGE",
+    b"PK\x03\x04": "DOCX",
 }
 
 
@@ -117,7 +109,7 @@ async def upload_document(
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported file format: .{ext}. Allowed: PDF, DOCX, TXT, CSV, PNG, JPG, JPEG."
+            detail=f"Unsupported file format: .{ext}. Allowed: PDF, DOCX, TXT, CSV."
         )
 
     # ── MIME type check ────────────────────────────────────────────────────────

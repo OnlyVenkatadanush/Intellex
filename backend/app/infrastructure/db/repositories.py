@@ -19,7 +19,6 @@ class SqlAlchemyUserRepository(UserRepository):
             id=db_user.id,
             email=db_user.email,
             password_hash=db_user.password_hash,
-            google_oauth_id=db_user.google_oauth_id,
             role=db_user.role,
             created_at=db_user.created_at
         )
@@ -37,7 +36,6 @@ class SqlAlchemyUserRepository(UserRepository):
             id=user.id,
             email=user.email,
             password_hash=user.password_hash,
-            google_oauth_id=user.google_oauth_id,
             role=user.role,
             created_at=user.created_at
         )

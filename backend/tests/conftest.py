@@ -24,12 +24,14 @@ from sqlalchemy.pool import StaticPool
 # Override DATABASE_URL before importing app modules
 import os
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
-os.environ["SECRET_KEY"] = "test_secret_key_for_testing_only"
-os.environ["GEMINI_API_KEY"] = ""  # Disable real LLM calls during tests
+os.environ["SECRET_KEY"] = "test_only_ephemeral_secret_key_minimum_32_characters_long"
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["GROQ_API_KEY"] = ""
 os.environ["ENVIRONMENT"] = "test"
 
 from backend.app.database import Base, get_db
 from backend.app.main import app
+from backend.app.utils.rate_limit import limiter
 from backend.app.infrastructure.db.models import DBUser
 import backend.app.infrastructure.db.graph_models  # noqa: Ensure tables registered
 
@@ -71,10 +73,12 @@ def test_client(db_session: Session) -> Generator[TestClient, None, None]:
         finally:
             pass  # Rollback handled by db_session fixture
 
+    limiter.reset()
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as client:
         yield client
     app.dependency_overrides.clear()
+    limiter.reset()
 
 
 @pytest.fixture

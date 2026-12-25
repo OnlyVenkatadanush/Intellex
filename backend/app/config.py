@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     COOKIE_NAME: str = "intellex_access_token"
     COOKIE_SECURE: bool = False
     COOKIE_SAMESITE: str = "lax"
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/auth/google/callback"
+    FRONTEND_URL: str = "http://localhost:3000"
 
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
 

@@ -9,18 +9,14 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-import backend.app.infrastructure.db.graph_models  # noqa: F401
 from backend.app.config import settings
 from backend.app.database import engine, init_db
-from backend.app.presentation.api.analytics import router as analytics_router
 from backend.app.presentation.api.auth import router as auth_router
 from backend.app.presentation.api.discovery import router as discovery_router
-from backend.app.presentation.api.documents import router as documents_router
-from backend.app.presentation.api.studio import router as studio_router
 from backend.app.presentation.api.health import router as health_router
 from backend.app.presentation.api.notebooks import router as notebooks_router
 from backend.app.presentation.api.pdfs import router as pdfs_router
-from backend.app.presentation.api.sessions import router as sessions_router
+from backend.app.presentation.api.studio import router as studio_router
 from backend.app.utils.logging_config import configure_logging
 from backend.app.utils.rate_limit import limiter
 
@@ -100,14 +96,11 @@ if settings.ENABLE_PROMETHEUS:
     Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
 app.include_router(auth_router)
-app.include_router(sessions_router)
-app.include_router(documents_router)
 app.include_router(pdfs_router)
 app.include_router(discovery_router)
 app.include_router(studio_router)
 app.include_router(notebooks_router)
 app.include_router(health_router)
-app.include_router(analytics_router)
 
 
 @app.get("/", tags=["root"])

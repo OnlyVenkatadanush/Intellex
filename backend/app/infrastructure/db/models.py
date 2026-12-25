@@ -42,6 +42,7 @@ class DBNotebook(Base):
     status = Column(String(40), nullable=False, default="DRAFT", index=True)
     source_health = Column(JSON, nullable=True)
     similarity_map = Column(JSON, nullable=True)
+    discovery_cache = Column(JSON, nullable=True)
     report_summary = Column(Text, nullable=True)
     no_close_match = Column(Boolean, nullable=False, default=False)
     error_message = Column(Text, nullable=True)

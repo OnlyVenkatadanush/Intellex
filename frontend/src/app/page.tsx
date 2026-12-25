@@ -6,11 +6,10 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Compass,
-  FileText,
-  Layers,
+  FlaskConical,
   MessageSquare,
   Network,
+  PenTool,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -18,24 +17,42 @@ import { apiFetch } from "@/lib/api";
 
 const SOURCES = ["arXiv", "PubMed", "Crossref", "Semantic Scholar", "OpenAlex", "Tavily Web"];
 
-const WORKFLOW_STEPS = [
+const MODULES = [
   {
-    step: "01",
-    title: "Frame & Edit Idea",
-    desc: "Decompose your paper idea into Problem, Method, Data, and Domain — and refine any field before searching.",
-    icon: Layers,
+    title: "Literature & Comparison Matrix",
+    desc: "Compare 10–20 closest works across objectives, datasets, algorithms, metrics, and limitations with source reliability & retraction alerts.",
+    icon: BookOpen,
+    accent: "text-white",
   },
   {
-    step: "02",
-    title: "9-Node LangGraph + 2-Stage RAG",
-    desc: "Parallel search across 6 scholarly indexes, Qdrant BGE embeddings, MiniLM cross-encoder reranking, and claim verification.",
+    title: "Knowledge Graph & Evolution Map",
+    desc: "Explore paper-author-method-dataset relationships, PageRank influence, 2D similarity clusters, and year-by-year method evolution.",
     icon: Network,
+    accent: "text-emerald-400",
   },
   {
-    step: "03",
-    title: "Findings, Map & Cited Chat",
-    desc: "Inspect the 10 closest works with verbatim quotes, explore the similarity map, review 3 refined topics, and chat with uploaded PDFs.",
+    title: "Gaps, Novelty & Methodology Critic",
+    desc: "7-category gap evidence scoring, component novelty overlap, methodology anti-pattern checks, and OA reproducibility audits.",
+    icon: FlaskConical,
+    accent: "text-amber-400",
+  },
+  {
+    title: "SciSpace-Style Cited PDF Chat",
+    desc: "Upload PDFs into any notebook and ask questions in a split-pane copilot backed by Pinecone retrieval & inline [1], [2] passage popovers.",
     icon: MessageSquare,
+    accent: "text-sky-400",
+  },
+  {
+    title: "Writing & Citation Studio",
+    desc: "Generate 6-section literature reviews, detect candidate conflicts, verify draft sentences, and export BibTeX, IEEE, APA, MLA, or Chicago.",
+    icon: PenTool,
+    accent: "text-emerald-300",
+  },
+  {
+    title: "Zero-Hallucination Integrity Engine",
+    desc: "Every claim is audited for verbatim match, numeric consistency, and metadata match — never claiming an idea is novel without evidence.",
+    icon: ShieldCheck,
+    accent: "text-emerald-400",
   },
 ];
 
@@ -68,13 +85,13 @@ export default function LandingPage() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-400">
-            <a href="#workflow" className="hover:text-white transition-colors">
-              How It Works
+            <a href="#preview" className="hover:text-white transition-colors">
+              Workspace Preview
             </a>
-            <a href="#capabilities" className="hover:text-white transition-colors">
-              Capabilities
+            <a href="#modules" className="hover:text-white transition-colors">
+              Research Modules
             </a>
-            <Link href="/demo" className="hover:text-emerald-300 text-emerald-400 transition-colors">
+            <Link href="/demo" className="text-emerald-400 hover:text-emerald-300 transition-colors">
               Live Demo
             </Link>
           </nav>
@@ -99,20 +116,19 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="max-w-6xl mx-auto px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center space-y-6">
+        <section className="max-w-6xl mx-auto px-6 pt-16 pb-12 md:pt-24 md:pb-16 text-center space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-950 px-3.5 py-1 text-xs text-neutral-300">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            Evidence-Backed Research Idea Validator &amp; Notebooks
+            Evidence-Backed Research Workspace · 6 Scholarly Indexes
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight max-w-4xl mx-auto leading-[1.08]">
-            Validate your research idea before you write a single page.
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight max-w-4xl mx-auto leading-[1.06]">
+            From raw paper idea to verified literature &amp; cited synthesis.
           </h1>
 
           <p className="text-sm md:text-base text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            Intellex decomposes your idea into Problem, Method, Data, and Domain, searches 6 scholarly
-            indexes in parallel, verifies every claim against verbatim abstract or full-text passages,
-            and gives you a dedicated notebook with PDF RAG chat.
+            Built for researchers who refuse hallucinated citations. Frame your idea, compare 20 closest
+            papers, explore citation graphs, audit methodology &amp; reproducibility, and chat with PDFs.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -120,7 +136,7 @@ export default function LandingPage() {
               href={signedIn ? "/workspace" : "/login"}
               className="inline-flex items-center gap-2 rounded-xl bg-white text-black px-6 py-3 text-sm font-semibold hover:bg-neutral-200 transition-colors"
             >
-              {signedIn ? "Go to Workspace" : "Start Validating Free"}
+              {signedIn ? "Open Research Workspace" : "Start Free Workspace"}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -128,11 +144,11 @@ export default function LandingPage() {
               className="inline-flex items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-950 px-6 py-3 text-sm font-semibold text-white hover:border-neutral-500 transition-colors"
             >
               <Sparkles className="w-4 h-4 text-emerald-400" />
-              Explore Live Demo (No Sign-in)
+              Try Live Validated Demo
             </Link>
           </div>
 
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-2">
+          <div className="pt-5 flex flex-wrap items-center justify-center gap-2">
             {SOURCES.map((src) => (
               <span
                 key={src}
@@ -144,70 +160,91 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="workflow" className="max-w-6xl mx-auto px-6 py-12 border-t border-neutral-900 space-y-8">
+        <section id="preview" className="max-w-5xl mx-auto px-6 pb-16">
+          <div className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4 md:p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-900 pb-3">
+              <div className="flex items-center gap-2 text-xs text-neutral-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                <span>Notebook Studio · Dedicated Multi-Page Flow</span>
+              </div>
+              <span className="text-[11px] text-neutral-500 font-mono">
+                Idea → Literature → Graph → Methodology → Cited Chat → Writing
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-left">
+              <div className="md:col-span-7 rounded-xl border border-neutral-800 bg-black p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white">Literature Matrix &amp; Integrity</span>
+                  <span className="text-emerald-400 font-mono">100% Quote-Backed</span>
+                </div>
+                <div className="space-y-2 text-xs">
+                  <div className="rounded-lg border border-neutral-900 bg-neutral-950 p-2.5 flex items-center justify-between">
+                    <span className="text-neutral-200 truncate">Cross-Encoder Reranking for Scientific QA</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 shrink-0">
+                      Method: Same
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-neutral-900 bg-neutral-950 p-2.5 flex items-center justify-between">
+                    <span className="text-neutral-200 truncate">Claim Verification with NLI Entailment</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 shrink-0">
+                      Data: Different
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 rounded-xl border border-neutral-800 bg-black p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white">Cited PDF Copilot</span>
+                  <span className="text-sky-400 font-mono">Pinecone RAG</span>
+                </div>
+                <div className="rounded-lg border border-neutral-900 bg-neutral-950 p-2.5 text-xs text-neutral-300 space-y-1.5">
+                  <p>
+                    BGE-small retrieval paired with MiniLM reranking improved recall@10 by 14.2%{" "}
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 font-mono text-[10px]">
+                      [1]
+                    </span>
+                    .
+                  </p>
+                  <div className="flex items-center gap-1 text-[10px] text-emerald-400">
+                    <CheckCircle2 className="w-3 h-3" />
+                    Verified against abstract &amp; full_text
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="modules" className="max-w-6xl mx-auto px-6 py-14 border-t border-neutral-900 space-y-8">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">How Intellex Works</h2>
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight">Six Focused Research Pages</h2>
             <p className="text-xs md:text-sm text-neutral-400">
-              A structured three-stage workflow from raw idea to cited research studio.
+              Every capability lives on its own clean, spacious page — accessible from a persistent sidebar.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {WORKFLOW_STEPS.map((item) => {
-              const Icon = item.icon;
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {MODULES.map((m) => {
+              const Icon = m.icon;
               return (
                 <div
-                  key={item.step}
-                  className="rounded-2xl border border-neutral-800 bg-neutral-950 p-6 space-y-3"
+                  key={m.title}
+                  className="rounded-2xl border border-neutral-800 bg-neutral-950 p-5 space-y-2.5 hover:border-neutral-700 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-neutral-500">STEP {item.step}</span>
-                    <Icon className="w-4 h-4 text-emerald-400" />
-                  </div>
-                  <h3 className="text-base font-semibold text-white">{item.title}</h3>
-                  <p className="text-xs text-neutral-400 leading-relaxed">{item.desc}</p>
+                  <Icon className={`w-5 h-5 ${m.accent}`} />
+                  <h3 className="text-sm font-semibold text-white">{m.title}</h3>
+                  <p className="text-xs text-neutral-400 leading-relaxed">{m.desc}</p>
                 </div>
               );
             })}
           </div>
         </section>
-
-        <section id="capabilities" className="max-w-6xl mx-auto px-6 py-12 border-t border-neutral-900">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-5 space-y-2">
-              <BookOpen className="w-4 h-4 text-white" />
-              <h3 className="text-sm font-semibold">10 Closest Works</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                Side-by-side same/different comparison across Problem, Method, Data, and Domain.
-              </p>
-            </div>
-            <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-5 space-y-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold">Verbatim Verification</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                Every claim is backed by an exact quote labelled abstract or full text — never guessed novelty.
-              </p>
-            </div>
-            <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-5 space-y-2">
-              <Compass className="w-4 h-4 text-amber-400" />
-              <h3 className="text-sm font-semibold">Gaps &amp; 3 Refined Topics</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                Actionable research gaps and 3 refined topic directions grounded in supporting papers.
-              </p>
-            </div>
-            <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-5 space-y-2">
-              <FileText className="w-4 h-4 text-sky-400" />
-              <h3 className="text-sm font-semibold">PDFs &amp; Cited RAG Chat</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                Upload your own PDFs into any notebook and ask questions with passage-level citations.
-              </p>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-neutral-900 py-6 px-6 text-center text-xs text-neutral-500">
-        Intellex Research Idea Validator · LangGraph + Qdrant RAG + 6 Scholarly Indexes
+        Intellex Research Workspace · LangGraph · Pinecone RAG · 6 Scholarly Indexes
       </footer>
     </div>
   );

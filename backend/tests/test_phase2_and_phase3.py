@@ -45,7 +45,7 @@ def test_phase2_methodology_and_phase3_studio_endpoints(test_client, db_session)
         venue="JAMIA",
         source_provider="openalex",
         doi="10.1000/p1",
-        abstract_text="We propose XGBoost on MIMIC-IV and achieve 90.2% AUROC, outperforming baselines.",
+        abstract_text="We propose XGBoost on MIMIC-IV and achieve 90.2% AUROC, outperforming baselines on MIMIC-IV.",
         full_text="Code is available at github.com/example/sepsis with seed 42 and learning rate 0.01.",
         has_full_text=True,
         is_top_10=True,
@@ -59,7 +59,7 @@ def test_phase2_methodology_and_phase3_studio_endpoints(test_client, db_session)
         venue="NeurIPS",
         source_provider="arxiv",
         doi="10.1000/p2",
-        abstract_text="CNN models underperform on AUROC for irregular tabular EHR data. However, dataset size is small.",
+        abstract_text="CNN models underperform on AUROC for MIMIC-IV tabular EHR data. However, dataset size is small.",
         is_top_10=True,
     )
     db_session.add_all([spec, w1, w2])
@@ -104,11 +104,16 @@ def test_phase2_methodology_and_phase3_studio_endpoints(test_client, db_session)
 
     ver_res = test_client.post(
         f"/api/notebooks/{nb_id}/studio/verify-draft",
-        json={"draft_text": "XGBoost achieved 90.2% AUROC on MIMIC-IV. This method always solves sepsis."},
+        json={"draft_text": "XGBoost achieved 90.2% AUROC on MIMIC-IV. Unknown paper 10.9999/fake claims 99%."},
     )
     assert ver_res.status_code == 200
     assert len(ver_res.json()["sentence_checks"]) == 2
-    assert len(ver_res.json()["quality_flags"]) >= 1
+    assert ver_res.json()["sentence_checks"][1]["verdict"] == "UNVERIFIABLE_CITATION"
+
+    claims_res = test_client.get(f"/api/notebooks/{nb_id}/claims")
+    assert claims_res.status_code == 200
+    assert len(claims_res.json()["claims"]) >= 2
+    assert len(claims_res.json()["claims"][0]["evidence"]) >= 1
 
     mem_create = test_client.post(
         f"/api/notebooks/{nb_id}/memory",

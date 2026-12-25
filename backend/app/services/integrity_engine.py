@@ -1,6 +1,11 @@
 import re
+import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
+
+from sqlalchemy.orm import Session
+
+from backend.app.infrastructure.db.models import DBClaim, DBEvidence
 
 
 @dataclass
@@ -10,6 +15,7 @@ class IntegrityVerdict:
     verbatim_match: bool
     numeric_consistent: bool
     metadata_match: bool
+    polarity_consistent: bool
     matched_quote: str
     reasons: List[str] = field(default_factory=list)
 
@@ -19,6 +25,17 @@ _STOPWORDS = {
     "from", "as", "is", "are", "was", "were", "that", "this", "it", "be", "we",
     "our", "their", "using", "based", "via", "than", "into", "under", "over",
 }
+
+_NEG_TOKENS = {
+    "not", "no", "never", "without", "neither", "cannot", "cant", "can't",
+    "fails", "failed", "fail", "underperform", "underperforms", "underperformed",
+    "worse", "lower", "decreases", "degrades", "inferior",
+}
+
+_POS_COMP_RE = re.compile(
+    r"\b([a-z0-9][a-z0-9\-]{1,30})(?:\s+(?:models?|methods?|baselines?|systems?))?\s+(?:outperforms?|beats?|exceeds?|is\s+(?:better|higher|superior)\s+than)\s+([a-z0-9][a-z0-9\-]{1,30})\b",
+    re.IGNORECASE,
+)
 
 
 def _normalize_ws(text: str) -> str:
@@ -35,7 +52,7 @@ def _content_tokens(text: str) -> set[str]:
 
 
 class IntegrityEngine:
-    """Unified 4-check verifier for claims against retrieved source passages."""
+    """Unified verifier for claims against retrieved source passages."""
 
     @staticmethod
     def check_verbatim(claim: str, passage_text: str, quoted_span: Optional[str] = None) -> tuple[bool, str]:
@@ -45,8 +62,9 @@ class IntegrityEngine:
 
         if quoted_span:
             norm_quote = _normalize_ws(quoted_span)
-            if len(norm_quote) >= 12 and norm_quote in norm_passage:
+            if len(norm_quote) >= 10 and norm_quote in norm_passage:
                 return True, quoted_span.strip()
+            return False, ""
 
         norm_claim = _normalize_ws(claim)
         if len(norm_claim) >= 12 and norm_claim in norm_passage:
@@ -65,7 +83,7 @@ class IntegrityEngine:
                 best_overlap = overlap
                 best_sent = sent
 
-        return best_overlap >= 0.6, best_sent
+        return False, best_sent
 
     @staticmethod
     def check_numeric_consistency(claim: str, passage_text: str) -> tuple[bool, List[str]]:
@@ -76,6 +94,28 @@ class IntegrityEngine:
         missing = [n for n in claim_nums if n not in passage_nums]
         if missing:
             return False, [f"Numeric value(s) {', '.join(missing)} not found in cited passage."]
+        return True, []
+
+    @staticmethod
+    def check_polarity_and_relation(claim: str, passage_text: str) -> tuple[bool, List[str]]:
+        claim_low = (claim or "").lower()
+        passage_low = (passage_text or "").lower()
+        claim_tokens = set(re.findall(r"[a-z']+", claim_low))
+        passage_tokens = set(re.findall(r"[a-z']+", passage_low))
+
+        c_neg = bool(claim_tokens & _NEG_TOKENS)
+        p_neg = bool(passage_tokens & _NEG_TOKENS)
+        if c_neg != p_neg and len(_content_tokens(claim) & _content_tokens(passage_text)) >= 2:
+            return False, ["Negation or directional polarity differs between claim and passage."]
+
+        c_comp = _POS_COMP_RE.search(claim_low)
+        p_comp = _POS_COMP_RE.search(passage_low)
+        if c_comp and p_comp:
+            c_a, c_b = c_comp.group(1), c_comp.group(2)
+            p_a, p_b = p_comp.group(1), p_comp.group(2)
+            if c_a == p_b and c_b == p_a:
+                return False, [f"Comparative direction reversed: '{c_a} > {c_b}' vs '{p_a} > {p_b}'."]
+
         return True, []
 
     @staticmethod
@@ -115,12 +155,14 @@ class IntegrityEngine:
                 verbatim_match=False,
                 numeric_consistent=False,
                 metadata_match=False,
+                polarity_consistent=False,
                 matched_quote="",
                 reasons=["Empty source passage."],
             )
 
         verbatim_ok, best_quote = cls.check_verbatim(claim, passage_text, quoted_span=quoted_span)
         numeric_ok, num_reasons = cls.check_numeric_consistency(claim, passage_text)
+        polarity_ok, pol_reasons = cls.check_polarity_and_relation(claim, passage_text)
         meta_ok, meta_reasons = cls.check_metadata(claimed_metadata, source_metadata)
 
         claim_tokens = _content_tokens(claim)
@@ -131,16 +173,18 @@ class IntegrityEngine:
             else 0.0
         )
 
-        reasons = [*num_reasons, *meta_reasons]
+        reasons = [*num_reasons, *pol_reasons, *meta_reasons]
         if not meta_ok:
+            verdict = "METADATA_MISMATCH"
+        elif not polarity_ok:
             verdict = "CONTRADICTED"
-        elif verbatim_ok and numeric_ok:
+        elif not numeric_ok:
+            verdict = "CONTRADICTED" if lexical_score >= 0.4 else "UNSUPPORTED"
+        elif verbatim_ok:
             verdict = "SUPPORTED"
-        elif lexical_score >= 0.45 and numeric_ok:
+        elif lexical_score >= 0.5:
             verdict = "PARTIAL"
-            reasons.append("Partial lexical support; exact quote match not found.")
-        elif not numeric_ok and lexical_score >= 0.4:
-            verdict = "PARTIAL"
+            reasons.append("Lexical overlap found without exact verbatim quote match.")
         else:
             verdict = "UNSUPPORTED"
             reasons.append("Insufficient overlap between claim and source passage.")
@@ -150,8 +194,8 @@ class IntegrityEngine:
                 1.0,
                 (0.45 if verbatim_ok else 0.0)
                 + (0.25 if numeric_ok else 0.0)
-                + (0.15 if meta_ok else 0.0)
-                + 0.15 * lexical_score,
+                + (0.15 if polarity_ok else 0.0)
+                + (0.15 * lexical_score if meta_ok else 0.0),
             ),
             3,
         )
@@ -162,6 +206,42 @@ class IntegrityEngine:
             verbatim_match=verbatim_ok,
             numeric_consistent=numeric_ok,
             metadata_match=meta_ok,
+            polarity_consistent=polarity_ok,
             matched_quote=best_quote,
             reasons=reasons,
         )
+
+    @staticmethod
+    def persist_claim_evidence(
+        db: Session,
+        notebook_id: str,
+        claim_text: str,
+        claim_type: str,
+        verdict: IntegrityVerdict,
+        passage_id: Optional[str] = None,
+        work_id: Optional[str] = None,
+    ) -> DBClaim:
+        claim_row = DBClaim(
+            id=str(uuid.uuid4()),
+            notebook_id=notebook_id,
+            claim_text=claim_text[:2000],
+            claim_type=claim_type,
+            confidence=verdict.score,
+            status=verdict.verdict,
+        )
+        db.add(claim_row)
+        db.flush()
+        ev_row = DBEvidence(
+            id=str(uuid.uuid4()),
+            claim_id=claim_row.id,
+            passage_id=passage_id,
+            work_id=work_id,
+            verbatim_match=verdict.verbatim_match,
+            numeric_consistent=verdict.numeric_consistent,
+            entailment_score=verdict.score,
+            metadata_match=verdict.metadata_match,
+            verdict=verdict.verdict,
+            matched_quote=(verdict.matched_quote or "")[:1000],
+        )
+        db.add(ev_row)
+        return claim_row

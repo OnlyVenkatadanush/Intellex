@@ -19,7 +19,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
       - name: Lint backend
-        run: ruff check backend/app/pipeline backend/app/presentation/api/notebooks.py backend/app/presentation/api/pdfs.py backend/app/presentation/api/auth.py backend/app/utils/prompt_guard.py backend/app/utils/cache.py backend/app/utils/event_bus.py backend/app/utils/search_tools.py backend/app/infrastructure/vector backend/eval
+        run: ruff check backend/app backend/tests backend/eval
       - name: Verify Alembic migrations
         env:
           DATABASE_URL: sqlite:///./ci_mig.db

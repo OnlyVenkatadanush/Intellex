@@ -18,6 +18,7 @@ from backend.app.services.studio_service import (
     extract_smart_annotations,
     format_citation,
     generate_literature_review,
+    list_claims_with_evidence,
     list_memories,
     verify_draft_text,
 )
@@ -116,6 +117,16 @@ async def verify_draft_citations(
 ):
     _get_owned_notebook(notebook_id, current_user.id, db)
     return verify_draft_text(notebook_id, payload.draft_text, db)
+
+
+@router.get("/claims")
+async def get_notebook_claims(
+    notebook_id: str,
+    db: Session = Depends(get_db),
+    current_user: DBUser = Depends(get_current_user),
+):
+    _get_owned_notebook(notebook_id, current_user.id, db)
+    return {"claims": list_claims_with_evidence(notebook_id, db)}
 
 
 @router.get("/memory")

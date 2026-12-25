@@ -1,15 +1,14 @@
 import asyncio
-import httpx
 import json
 import logging
 from typing import Type, TypeVar
+
+import httpx
 from pydantic import BaseModel
 
-from backend.app.domain.llm_provider import LLMProvider
 from backend.app.config import settings
-from backend.app.utils.reliability import (
-    retry_with_backoff, gemini_breaker, with_timeout, CircuitOpenError
-)
+from backend.app.domain.llm_provider import LLMProvider
+from backend.app.utils.reliability import gemini_breaker, retry_with_backoff
 
 logger = logging.getLogger(__name__)
 T = TypeVar('T', bound=BaseModel)
@@ -24,7 +23,7 @@ def _extract_json_block(text: str) -> str:
         cleaned = cleaned.split("```json", 1)[1].split("```", 1)[0].strip()
     elif "```" in cleaned:
         cleaned = cleaned.split("```", 1)[1].split("```", 1)[0].strip()
-    
+
     start_brace = cleaned.find('{')
     start_bracket = cleaned.find('[')
     if start_brace != -1 and (start_bracket == -1 or start_brace < start_bracket):

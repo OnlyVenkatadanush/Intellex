@@ -1,11 +1,12 @@
-import time
 import logging
-from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
-from sqlalchemy import text
+import time
 
-from backend.app.database import get_db
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
 from backend.app.config import settings
+from backend.app.database import get_db
 
 router = APIRouter(prefix="/api", tags=["health"])
 logger = logging.getLogger(__name__)

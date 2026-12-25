@@ -6,15 +6,14 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
-  Clock,
-  FileText,
+  FlaskConical,
   MessageSquare,
-  Plus,
+  Network,
+  PenTool,
   Search,
   Sparkles,
 } from "lucide-react";
-import NotebookSidebar from "@/components/notebooks/NotebookSidebar";
+import AppShell from "@/components/layout/AppShell";
 import { apiFetch } from "@/lib/api";
 import type { NotebookSummary } from "@/types/notebook";
 
@@ -26,11 +25,13 @@ interface UserProfile {
 
 const PRESET_IDEAS = [
   {
+    label: "Scientific RAG Reranking",
     title: "Cross-Encoder Reranking & Claim Verification for Scientific RAG",
     raw_idea:
-      "We propose a two-stage retrieval-augmented generation pipeline for scientific literature review combining dense bi-encoder retrieval (BGE-small) with a lightweight cross-encoder reranker (MS-MARCO MiniLM) and an entailment verification step over PubMed Central and arXiv full-text papers.",
+      "We propose a two-stage retrieval-augmented generation pipeline for scientific literature review combining dense bi-encoder retrieval with a lightweight cross-encoder reranker and an entailment verification step over PubMed Central and arXiv full-text papers.",
   },
   {
+    label: "Temporal GNN Sepsis",
     title: "Temporal Graph Neural Networks for Early Sepsis Prediction on MIMIC-IV",
     raw_idea:
       "Using asynchronous clinical time-series and lab measurements from MIMIC-IV, we model patient physiological trajectories as dynamic temporal graphs to predict sepsis onset 6 hours early while calibrating uncertainty under missing vital signs.",
@@ -42,6 +43,7 @@ export default function WorkspacePage() {
   const [notebooks, setNotebooks] = useState<NotebookSummary[]>([]);
   const [rawIdea, setRawIdea] = useState("");
   const [title, setTitle] = useState("");
+  const [showTitleInput, setShowTitleInput] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
@@ -82,21 +84,14 @@ export default function WorkspacePage() {
       const matchesStatus = statusFilter === "ALL" || nb.status === statusFilter;
       const q = searchQuery.trim().toLowerCase();
       const matchesQuery =
-        !q ||
-        nb.title.toLowerCase().includes(q) ||
-        nb.raw_idea.toLowerCase().includes(q);
+        !q || nb.title.toLowerCase().includes(q) || nb.raw_idea.toLowerCase().includes(q);
       return matchesStatus && matchesQuery;
     });
   }, [notebooks, searchQuery, statusFilter]);
 
-  const completedCount = useMemo(
-    () => notebooks.filter((n) => n.status === "COMPLETED").length,
-    [notebooks]
-  );
-
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rawIdea.trim()) return;
+  const handleCreate = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (rawIdea.trim().length < 10 || creating) return;
     setCreating(true);
     setError("");
     try {
@@ -130,136 +125,101 @@ export default function WorkspacePage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row">
-      <NotebookSidebar
-        notebooks={notebooks}
-        userEmail={user?.email}
-        onDelete={handleDelete}
-        onLogout={handleLogout}
-      />
-
-      <main className="flex-1 p-6 md:p-10 max-w-5xl space-y-8">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight">Research Workspace</h1>
+    <AppShell
+      notebooks={notebooks}
+      userEmail={user?.email}
+      onDelete={handleDelete}
+      onLogout={handleLogout}
+    >
+      <div className="flex-1 max-w-4xl w-full mx-auto px-5 md:px-10 py-10 space-y-10">
+        <section className="space-y-5 pt-4">
+          <div className="text-center space-y-2">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+              What research idea do you want to validate?
+            </h1>
             <p className="text-xs md:text-sm text-neutral-400">
-              Create a notebook to extract Problem, Method, Data &amp; Domain, validate across 6 sources, and chat with PDFs.
+              Enter your paper idea below — Intellex extracts Problem, Method, Data &amp; Domain and builds a full research notebook.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="rounded-lg border border-neutral-800 px-3 py-2 text-xs text-neutral-300 hover:border-neutral-600"
-            >
-              Overview
-            </Link>
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Live Demo
-            </Link>
-          </div>
-        </header>
 
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] uppercase tracking-wider text-neutral-500">Notebooks</p>
-              <p className="text-2xl font-bold text-white mt-0.5">{notebooks.length}</p>
+          {error && (
+            <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+              {error}
             </div>
-            <BookOpen className="w-5 h-5 text-neutral-500" />
-          </div>
-          <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] uppercase tracking-wider text-neutral-500">Validated</p>
-              <p className="text-2xl font-bold text-emerald-400 mt-0.5">{completedCount}</p>
-            </div>
-            <CheckCircle2 className="w-5 h-5 text-emerald-500/60" />
-          </div>
-          <div className="rounded-xl border border-neutral-800 bg-neutral-950 p-4 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] uppercase tracking-wider text-neutral-500">Draft / Running</p>
-              <p className="text-2xl font-bold text-amber-300 mt-0.5">
-                {notebooks.length - completedCount}
-              </p>
-            </div>
-            <Clock className="w-5 h-5 text-amber-400/60" />
-          </div>
-        </section>
+          )}
 
-        {error && (
-          <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-300">
-            {error}
-          </div>
-        )}
+          <form
+            onSubmit={handleCreate}
+            className="rounded-2xl border border-neutral-800 bg-neutral-950 p-4 space-y-3 focus-within:border-neutral-600 transition-colors"
+          >
+            {showTitleInput && (
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Optional notebook title..."
+                className="w-full rounded-xl bg-black border border-neutral-800 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-neutral-600"
+              />
+            )}
 
-        <form onSubmit={handleCreate} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Plus className="w-4 h-4 text-emerald-400" />
-              New Research Idea Notebook
-            </h2>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_IDEAS.map((preset, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    setTitle(preset.title);
-                    setRawIdea(preset.raw_idea);
-                  }}
-                  className="text-[11px] px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300 hover:border-neutral-600 cursor-pointer"
-                >
-                  Use Sample #{i + 1}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400">
-              Optional Notebook Title
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Temporal GNN Sepsis Warning on MIMIC-IV"
-              className="w-full rounded-lg bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-white"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400">
-              Describe Your Paper Idea
-            </label>
             <textarea
               rows={4}
               required
               minLength={10}
               value={rawIdea}
               onChange={(e) => setRawIdea(e.target.value)}
-              placeholder="Describe the research problem, proposed method, dataset/evaluation plan, and target domain..."
-              className="w-full rounded-lg bg-neutral-900 border border-neutral-800 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-white"
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  void handleCreate();
+                }
+              }}
+              placeholder="Describe your research problem, proposed method, dataset/evaluation plan, and target domain..."
+              className="w-full bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none resize-none"
             />
-          </div>
 
-          <button
-            type="submit"
-            disabled={creating || rawIdea.trim().length < 10}
-            className="inline-flex items-center gap-2 rounded-lg bg-white text-black px-5 py-2.5 text-sm font-semibold hover:bg-neutral-200 disabled:opacity-40 cursor-pointer"
-          >
-            {creating ? "Extracting 4-field spec..." : "Create Research Notebook"}
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-900">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowTitleInput((v) => !v)}
+                  className="text-[11px] px-2.5 py-1 rounded-lg border border-neutral-800 text-neutral-400 hover:text-white cursor-pointer"
+                >
+                  {showTitleInput ? "Hide Title" : "+ Custom Title"}
+                </button>
+                {PRESET_IDEAS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setTitle(preset.title);
+                      setRawIdea(preset.raw_idea);
+                      setShowTitleInput(true);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg border border-neutral-800 bg-neutral-900 text-neutral-300 hover:border-neutral-600 cursor-pointer"
+                  >
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="submit"
+                disabled={creating || rawIdea.trim().length < 10}
+                className="inline-flex items-center gap-2 rounded-xl bg-white text-black px-4 py-2 text-xs font-semibold hover:bg-neutral-200 disabled:opacity-40 cursor-pointer"
+              >
+                {creating ? "Creating Notebook..." : "Create & Extract Spec"}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </form>
+        </section>
 
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-neutral-200">
-              Your Notebooks ({filteredNotebooks.length})
+              Your Research Notebooks ({filteredNotebooks.length})
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
@@ -268,7 +228,7 @@ export default function WorkspacePage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter notebooks..."
+                  placeholder="Search notebooks..."
                   className="rounded-lg bg-neutral-950 border border-neutral-800 pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-neutral-600"
                 />
               </div>
@@ -290,15 +250,15 @@ export default function WorkspacePage() {
           </div>
 
           {filteredNotebooks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-neutral-800 p-8 text-center text-xs text-neutral-500">
-              No matching notebooks yet. Create one above or try a sample idea.
+            <div className="rounded-2xl border border-dashed border-neutral-800 p-8 text-center text-xs text-neutral-500">
+              No matching notebooks yet. Use one of the sample ideas above or enter your own.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredNotebooks.map((nb) => (
                 <div
                   key={nb.id}
-                  className="rounded-xl border border-neutral-800 bg-neutral-950 p-5 hover:border-neutral-600 transition-colors flex flex-col justify-between gap-4"
+                  className="rounded-2xl border border-neutral-800 bg-neutral-950 p-5 hover:border-neutral-600 transition-colors flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -325,29 +285,41 @@ export default function WorkspacePage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-900">
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/notebooks/${nb.id}?view=findings`}
-                        className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded bg-neutral-900 border border-neutral-800"
-                      >
-                        <FileText className="w-3 h-3" />
-                        Findings
-                      </Link>
-                      <Link
-                        href={`/notebooks/${nb.id}?view=chat`}
-                        className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded bg-neutral-900 border border-neutral-800"
-                      >
-                        <MessageSquare className="w-3 h-3" />
-                        Cited Chat
-                      </Link>
-                    </div>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-neutral-900">
                     <Link
-                      href={`/notebooks/${nb.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-emerald-300"
+                      href={`/notebooks/${nb.id}/literature`}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded-lg bg-neutral-900 border border-neutral-800"
                     >
-                      Open
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <BookOpen className="w-3 h-3" />
+                      Literature
+                    </Link>
+                    <Link
+                      href={`/notebooks/${nb.id}/graph`}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded-lg bg-neutral-900 border border-neutral-800"
+                    >
+                      <Network className="w-3 h-3" />
+                      Graph
+                    </Link>
+                    <Link
+                      href={`/notebooks/${nb.id}/methodology`}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded-lg bg-neutral-900 border border-neutral-800"
+                    >
+                      <FlaskConical className="w-3 h-3" />
+                      Method
+                    </Link>
+                    <Link
+                      href={`/notebooks/${nb.id}/chat`}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded-lg bg-neutral-900 border border-neutral-800"
+                    >
+                      <MessageSquare className="w-3 h-3" />
+                      Chat
+                    </Link>
+                    <Link
+                      href={`/notebooks/${nb.id}/studio`}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-white px-2 py-1 rounded-lg bg-neutral-900 border border-neutral-800"
+                    >
+                      <PenTool className="w-3 h-3" />
+                      Studio
                     </Link>
                   </div>
                 </div>
@@ -355,7 +327,7 @@ export default function WorkspacePage() {
             </div>
           )}
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

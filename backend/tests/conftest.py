@@ -11,18 +11,16 @@ Fixtures:
   - auth_headers: JWT auth headers for the test user
 """
 
-import pytest
-import uuid
-from datetime import datetime
-from typing import Generator
-
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy.pool import StaticPool
-
 # Override DATABASE_URL before importing app modules
 import os
+from typing import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
 os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 os.environ["SECRET_KEY"] = "test_only_ephemeral_secret_key_minimum_32_characters_long"
 os.environ["GEMINI_API_KEY"] = ""
@@ -32,9 +30,6 @@ os.environ["ENVIRONMENT"] = "test"
 from backend.app.database import Base, get_db
 from backend.app.main import app
 from backend.app.utils.rate_limit import limiter
-from backend.app.infrastructure.db.models import DBUser
-import backend.app.infrastructure.db.graph_models  # noqa: Ensure tables registered
-
 
 # ── In-memory SQLite engine for tests ─────────────────────────────────────────
 TEST_ENGINE = create_engine(

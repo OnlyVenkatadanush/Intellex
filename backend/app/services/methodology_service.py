@@ -10,19 +10,19 @@ from backend.app.infrastructure.db.models import (
     DBIdeaSpec,
     DBNotebookPDF,
     DBResearchGap,
+    DBWorkComparison,
     DBWorkPassage,
 )
-from backend.app.services.discovery_service import build_comparison_matrix, compute_source_reliability
-from backend.app.infrastructure.db.models import DBWorkComparison
+from backend.app.services.integrity_engine import IntegrityEngine
 
 _GAP_CATEGORY_RULES = [
-    ("Dataset", ("dataset", "data", "sample", "cohort", "benchmark", "corpus", "annotation", "label")),
-    ("Scalability", ("scale", "latency", "memory", "compute", "throughput", "runtime", "efficient")),
-    ("Evaluation", ("metric", "evaluat", "ablation", "baseline", "validation", "benchmarking")),
-    ("Domain", ("domain", "clinical", "biomedical", "generaliz", "cross-domain", "transfer")),
-    ("Temporal", ("recent", "outdated", "temporal", "2024", "2025", "2026", "drift")),
-    ("Performance", ("accuracy", "recall", "precision", "f1", "error", "performance", "hallucinat")),
-    ("Methodological", ("method", "architect", "algorithm", "model", "training", "optimization")),
+    ("Dataset", ("dataset", "cohort", "corpus", "annotation", "sample size", "underrepresented")),
+    ("Scalability", ("scale", "scalability", "latency", "memory", "throughput", "runtime")),
+    ("Evaluation", ("metric", "ablation", "baseline", "validation", "evaluation protocol")),
+    ("Domain", ("cross-domain", "clinical", "biomedical", "generaliz", "domain transfer")),
+    ("Temporal", ("outdated", "temporal", "drift", "recent", "post-2023", "newer")),
+    ("Performance", ("accuracy", "recall", "precision", "f1", "error rate", "hallucinat")),
+    ("Methodological", ("method", "architect", "algorithm", "training", "optimization")),
 ]
 
 _CRITIC_RULES = [
@@ -64,6 +64,16 @@ _CRITIC_RULES = [
     },
 ]
 
+_REPRO_REGEXES = [
+    ("Dataset availability", re.compile(r"(?:dataset|corpus|benchmark)\s+(?:is\s+)?(?:available|hosted|released|from)\s+[^\n.]{3,80}", re.IGNORECASE)),
+    ("Model architecture", re.compile(r"(?:\d+-layer|transformer|encoder|decoder|hidden\s+size|architecture)[^\n.]{0,80}", re.IGNORECASE)),
+    ("Hyperparameters", re.compile(r"(?:learning\s+rate|batch\s+size|epochs?|lr)\s*(?:=|is|of|:)?\s*\d+(?:\.\d+)?(?:e-?\d+)?", re.IGNORECASE)),
+    ("Random seeds", re.compile(r"(?:random\s+)?seeds?\s*(?:=|is|of|:)?\s*\d+", re.IGNORECASE)),
+    ("Evaluation protocol", re.compile(r"(?:train/test|cross-validation|\d+-fold|validation\s+split|test\s+set)[^\n.]{0,60}", re.IGNORECASE)),
+    ("Code availability", re.compile(r"https?://(?:github|gitlab)\.com/[A-Za-z0-9_.\-/]+|(?:github|gitlab)\.com/[A-Za-z0-9_.\-/]+", re.IGNORECASE)),
+    ("Environment / hardware", re.compile(r"(?:a100|v100|t4|rtx\s*\d{4}|tpu|pytorch\s*\d[\d.]*|tensorflow\s*\d[\d.]*)", re.IGNORECASE)),
+]
+
 
 def classify_and_score_gaps(
     notebook_id: str,
@@ -76,11 +86,12 @@ def classify_and_score_gaps(
 
     for g in gaps:
         blob = f"{g.title} {g.description} {g.cited_quote or ''}".lower()
-        gap_type = "Methodological"
-        for label, kws in _GAP_CATEGORY_RULES:
-            if any(k in blob for k in kws):
-                gap_type = label
-                break
+        cat_scores = {
+            label: sum(1 for k in kws if k in blob)
+            for label, kws in _GAP_CATEGORY_RULES
+        }
+        best_cat = max(cat_scores.items(), key=lambda x: x[1])
+        gap_type = best_cat[0] if best_cat[1] > 0 else "Methodological"
 
         supp_ids = g.supporting_work_ids or []
         supp_works = [work_map[wid] for wid in supp_ids if wid in work_map]
@@ -96,13 +107,18 @@ def classify_and_score_gaps(
         recency_score = round(max(0.1, min(1.0, 1.0 - (avg_age / 10.0))), 3)
         diversity_score = round(min(1.0, len(providers) / 3.0), 3) if providers else 0.2
         support_count = len(supp_works)
+
+        gap_tokens = {t for t in re.findall(r"[a-z0-9]{4,}", f"{g.title} {g.description}".lower())}
         contradict_count = 0
         for w in works:
             if w.id in supp_ids:
                 continue
-            abs_low = (w.abstract_text or "").lower()
-            if g.title.lower()[:25] in abs_low and any(neg in abs_low for neg in ("already solved", "outperform", "state-of-the-art")):
-                contradict_count += 1
+            abs_text = w.abstract_text or ""
+            w_tokens = {t for t in re.findall(r"[a-z0-9]{4,}", abs_text.lower())}
+            if len(gap_tokens & w_tokens) >= 3:
+                pol_ok, _ = IntegrityEngine.check_polarity_and_relation(g.description, abs_text)
+                if not pol_ok:
+                    contradict_count += 1
 
         confidence = round(
             min(
@@ -158,16 +174,16 @@ def build_novelty_assessment(
         best_quote = ""
 
         for w in works[:15]:
-            w_text = f"{w.title} {w.abstract_text or ''}"
-            w_tokens = {t for t in re.findall(r"[a-z0-9]{4,}", w_text.lower())}
-            if not tokens or not w_tokens:
-                continue
-            overlap = len(tokens & w_tokens) / max(1, len(tokens))
-            if overlap > best_score:
-                best_score = overlap
-                best_work = w
-                sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", w.abstract_text or "") if s.strip()]
-                best_quote = sentences[0][:260] if sentences else w.title
+            sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", f"{w.title}. {w.abstract_text or ''}") if s.strip()]
+            for sent in sentences:
+                s_tokens = {t for t in re.findall(r"[a-z0-9]{4,}", sent.lower())}
+                if not tokens or not s_tokens:
+                    continue
+                overlap = len(tokens & s_tokens) / max(1, len(tokens))
+                if overlap > best_score:
+                    best_score = overlap
+                    best_work = w
+                    best_quote = sent[:260]
 
         component_rows.append(
             {
@@ -211,6 +227,19 @@ def build_novelty_assessment(
     }
 
 
+def _audit_repro_text(text: str) -> tuple[float, List[Dict[str, str]]]:
+    checks = []
+    found_cnt = 0
+    for label, pattern in _REPRO_REGEXES:
+        m = pattern.search(text or "")
+        if m:
+            found_cnt += 1
+            checks.append({"item": label, "status": "found", "quote": m.group(0).strip()[:160]})
+        else:
+            checks.append({"item": label, "status": "not found in text", "quote": ""})
+    return round(found_cnt / len(_REPRO_REGEXES), 2), checks
+
+
 def build_methodology_assistant(
     spec: DBIdeaSpec | None,
     works: List[DBCandidateWork],
@@ -218,22 +247,19 @@ def build_methodology_assistant(
     pdfs: List[DBNotebookPDF],
     passages: List[DBWorkPassage],
 ) -> Dict[str, Any]:
-    rel_map = {w.id: compute_source_reliability(w) for w in works}
-    matrix = build_comparison_matrix(works, comparisons, rel_map)
-
     alg_counts: Counter[str] = Counter()
     metric_counts: Counter[str] = Counter()
-    for row in matrix:
-        for a in row["algorithms"]["value"].split(","):
-            a = a.strip()
-            if a and a != "not reported":
-                alg_counts[a] += 1
-        for m in row["metrics"]["value"].split(","):
-            m = m.strip()
-            if m and m != "not reported":
-                metric_counts[m] += 1
+    alg_re = re.compile(r"\b(?:cross-encoder|bi-encoder|colbert|transformer|bert|roberta|deberta|xgboost|lightgbm|gnn|bm25|bge-small|minilm)\b", re.IGNORECASE)
+    met_re = re.compile(r"\b(?:recall@\d+|ndcg(?:@\d+)?|auroc|auprc|f1|accuracy|precision|recall|mrr)\b", re.IGNORECASE)
 
-    total_w = max(1, len(matrix))
+    for w in works[:15]:
+        blob = f"{w.title} {w.abstract_text or ''}"
+        for a in {m.group(0).lower() for m in alg_re.finditer(blob)}:
+            alg_counts[a] += 1
+        for m in {m.group(0).upper() for m in met_re.finditer(blob)}:
+            metric_counts[m] += 1
+
+    total_w = max(1, len(works[:15]))
     top_algs = [f"{k} ({v}/{total_w} works)" for k, v in alg_counts.most_common(5)]
     top_metrics = [f"{k} ({v}/{total_w} works)" for k, v in metric_counts.most_common(5)]
 
@@ -261,57 +287,18 @@ def build_methodology_assistant(
         {"experiment": "Error Analysis", "purpose": "Inspect failure cases and unsupported predictions manually"},
     ]
 
-    repro_items = [
-        ("Dataset availability", ("dataset", "available at", "github.com", "huggingface.co", "pubmed", "mimic")),
-        ("Model architecture", ("architecture", "layer", "encoder", "transformer", "hidden")),
-        ("Hyperparameters", ("learning rate", "batch size", "epoch", "optimizer", "adam", "temperature")),
-        ("Random seeds", ("seed", "random_state", "reproduc")),
-        ("Evaluation protocol", ("split", "cross-validation", "test set", "metric", "benchmark")),
-        ("Code availability", ("github.com", "gitlab.com", "code is available", "open-source")),
-        ("Environment / hardware", ("gpu", "a100", "v100", "cpu", "pytorch", "tensorflow", "python")),
-    ]
-
     reproducibility_audit = []
-    oa_works = [w for w in works if w.has_full_text and w.full_text]
-    for w in oa_works[:6]:
-        txt = (w.full_text or "").lower()
-        checks = []
-        found_cnt = 0
-        for label, kws in repro_items:
-            matched = any(k in txt for k in kws)
-            if matched:
-                found_cnt += 1
-            checks.append({"item": label, "status": "found" if matched else "not found in text"})
-        reproducibility_audit.append(
-            {
-                "source_title": w.title,
-                "source_type": "oa_full_text",
-                "score": round(found_cnt / len(repro_items), 2),
-                "checks": checks,
-            }
-        )
+    for w in [w for w in works if w.has_full_text and w.full_text][:6]:
+        score, checks = _audit_repro_text(w.full_text or "")
+        reproducibility_audit.append({"source_title": w.title, "source_type": "oa_full_text", "score": score, "checks": checks})
 
     passages_by_pdf: Dict[str, str] = {}
     for p in passages:
         if p.pdf_id:
             passages_by_pdf[p.pdf_id] = passages_by_pdf.get(p.pdf_id, "") + "\n" + p.passage_text
     for pdf in pdfs[:6]:
-        txt = passages_by_pdf.get(pdf.id, "").lower()
-        checks = []
-        found_cnt = 0
-        for label, kws in repro_items:
-            matched = any(k in txt for k in kws)
-            if matched:
-                found_cnt += 1
-            checks.append({"item": label, "status": "found" if matched else "not found in text"})
-        reproducibility_audit.append(
-            {
-                "source_title": pdf.filename,
-                "source_type": "uploaded_pdf",
-                "score": round(found_cnt / len(repro_items), 2),
-                "checks": checks,
-            }
-        )
+        score, checks = _audit_repro_text(passages_by_pdf.get(pdf.id, ""))
+        reproducibility_audit.append({"source_title": pdf.filename, "source_type": "uploaded_pdf", "score": score, "checks": checks})
 
     return {
         "generator": {

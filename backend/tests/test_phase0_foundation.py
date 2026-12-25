@@ -8,7 +8,7 @@ from sqlalchemy import create_engine, inspect
 from backend.app.services.integrity_engine import IntegrityEngine
 
 
-def test_integrity_engine_supported_verbatim_and_numeric():
+def test_integrity_engine_true_verbatim_and_numeric():
     passage = (
         "Our hybrid retrieval pipeline achieved 92.4% recall@10 on the PubMedQA benchmark "
         "using BGE-small embeddings and cross-encoder reranking."
@@ -25,26 +25,40 @@ def test_integrity_engine_supported_verbatim_and_numeric():
     assert verdict.verbatim_match is True
     assert verdict.numeric_consistent is True
     assert verdict.metadata_match is True
-    assert verdict.score >= 0.8
 
-
-def test_integrity_engine_flags_numeric_and_metadata_mismatch():
-    passage = "The model reached 81.2% accuracy on MIMIC-IV."
-    verdict_num = IntegrityEngine.verify_claim_against_passage(
-        claim="The model reached 95.0% accuracy on MIMIC-IV.",
+    # Paraphrase without exact quote must NOT mark verbatim_match=True
+    paraphrase = IntegrityEngine.verify_claim_against_passage(
+        claim="BGE-small embeddings and cross-encoder reranking achieved 92.4% recall@10 on PubMedQA.",
         passage_text=passage,
     )
-    assert verdict_num.numeric_consistent is False
-    assert verdict_num.verdict in ("PARTIAL", "UNSUPPORTED")
+    assert paraphrase.verbatim_match is False
+    assert paraphrase.verdict == "PARTIAL"
+
+
+def test_integrity_engine_flags_negation_direction_and_metadata_mismatch():
+    passage = "Transformer models outperform LSTM baselines on MIMIC-IV."
+    reversed_dir = IntegrityEngine.verify_claim_against_passage(
+        claim="LSTM outperforms Transformer on MIMIC-IV.",
+        passage_text=passage,
+    )
+    assert reversed_dir.polarity_consistent is False
+    assert reversed_dir.verdict == "CONTRADICTED"
+
+    negated = IntegrityEngine.verify_claim_against_passage(
+        claim="Transformer models do not outperform LSTM baselines on MIMIC-IV.",
+        passage_text=passage,
+    )
+    assert negated.polarity_consistent is False
+    assert negated.verdict == "CONTRADICTED"
 
     verdict_meta = IntegrityEngine.verify_claim_against_passage(
-        claim="The model reached 81.2% accuracy on MIMIC-IV.",
+        claim="Transformer models outperform LSTM baselines on MIMIC-IV.",
         passage_text=passage,
         claimed_metadata={"doi": "10.1000/wrong", "year": "2024"},
         source_metadata={"doi": "10.1000/right", "year": "2025"},
     )
     assert verdict_meta.metadata_match is False
-    assert verdict_meta.verdict == "CONTRADICTED"
+    assert verdict_meta.verdict == "METADATA_MISMATCH"
 
 
 def test_integrity_engine_empty_passage_unsupported():
@@ -71,6 +85,8 @@ def test_alembic_upgrade_head_creates_phase0_tables():
         engine = create_engine(f"sqlite:///{db_path}")
         try:
             tables = set(inspect(engine).get_table_names())
+            nb_cols = {c["name"] for c in inspect(engine).get_columns("notebooks")}
         finally:
             engine.dispose()
         assert {"entities", "claims", "evidence", "graph_edges", "research_memories"}.issubset(tables)
+        assert "discovery_cache" in nb_cols

@@ -19,6 +19,8 @@ export default function ResearchStudioPanel({ notebookId }: { notebookId: string
   const [formattedCits, setFormattedCits] = useState<{ work_id: string; title: string; formatted: string }[]>([]);
   const [draftText, setDraftText] = useState("");
   const [draftResult, setDraftResult] = useState<DraftVerifyResult | null>(null);
+  const [verifyingDraft, setVerifyingDraft] = useState(false);
+  const [draftError, setDraftError] = useState("");
 
   useEffect(() => {
     apiFetch<StudioInsights>(`/api/notebooks/${notebookId}/studio/insights`).then(setInsights).catch(() => {});
@@ -66,12 +68,23 @@ export default function ResearchStudioPanel({ notebookId }: { notebookId: string
   };
 
   const handleVerifyDraft = async () => {
-    if (draftText.trim().length < 10) return;
-    const res = await apiFetch<DraftVerifyResult>(`/api/notebooks/${notebookId}/studio/verify-draft`, {
-      method: "POST",
-      body: JSON.stringify({ draft_text: draftText }),
-    });
-    setDraftResult(res);
+    setDraftError("");
+    if (draftText.trim().length < 10) {
+      setDraftError("Enter at least 10 characters to verify.");
+      return;
+    }
+    setVerifyingDraft(true);
+    try {
+      const res = await apiFetch<DraftVerifyResult>(`/api/notebooks/${notebookId}/studio/verify-draft`, {
+        method: "POST",
+        body: JSON.stringify({ draft_text: draftText }),
+      });
+      setDraftResult(res);
+    } catch (err) {
+      setDraftError(err instanceof Error ? err.message : "Failed to verify draft.");
+    } finally {
+      setVerifyingDraft(false);
+    }
   };
 
   return (
@@ -237,12 +250,14 @@ export default function ResearchStudioPanel({ notebookId }: { notebookId: string
               <h3 className="text-sm font-semibold text-white">Draft Claim &amp; Hallucination Checker</h3>
               <button
                 type="button"
+                disabled={verifyingDraft}
                 onClick={handleVerifyDraft}
-                className="rounded-lg bg-white text-black px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                className="rounded-lg bg-white text-black px-3 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
-                Verify Draft
+                {verifyingDraft ? "Verifying..." : "Verify Draft"}
               </button>
             </div>
+            {draftError && <p className="text-xs text-red-400">{draftError}</p>}
             <textarea
               rows={7}
               value={draftText}
